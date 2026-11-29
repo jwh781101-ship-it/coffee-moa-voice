@@ -137,6 +137,10 @@ async function handler(req, res) {
   } catch (error) {
     const status = Number.isInteger(error && error.status) ? error.status : 500;
     const code = (error && error.code) || 'server_error';
+    if (status >= 500) {
+      // Vercel Runtime Logs에서 원인을 볼 수 있게 남긴다. 키·본문은 남기지 않는다.
+      console.error('[voice-order]', code, error && error.name, error && error.message, error && error.stack);
+    }
     const message = status >= 500 && code === 'server_error'
       ? '음성 주문을 분석하지 못했습니다. 잠시 뒤 다시 시도해 주세요.'
       : (error && error.message) || '음성 주문을 분석하지 못했습니다.';
