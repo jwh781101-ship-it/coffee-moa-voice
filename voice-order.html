@@ -387,7 +387,9 @@
       const card=node('div','candidate');
       const label=node('label','', '메뉴 수정'); const input=node('input'); input.type='text'; input.value=c.menu; input.maxLength=100; input.setAttribute('aria-label','메뉴 수정');
       input.addEventListener('input',()=>{c.menu=input.value;if(c.extractionNote)c.duplicateRisk=true;save();}); label.append(input); card.append(label);
-      card.append(node('div','person',c.person || '이름 미지정'));
+      const nameLabel=node('label','','이름 (선택)'); const nameInput=node('input'); nameInput.type='text'; nameInput.value=c.person||''; nameInput.maxLength=20; nameInput.placeholder='이름 미지정'; nameInput.setAttribute('aria-label','이름 수정');
+      // Gemini가 이름을 잘못 들었을 때 후보 단계에서 바로 고칠 수 있게 한다.
+      nameInput.addEventListener('input',()=>{c.person=nameInput.value;if(c.extractionNote)c.duplicateRisk=true;save();}); nameLabel.append(nameInput); card.append(nameLabel);
       if(c.personWarning) card.append(node('div','person-warning',c.personWarning));
       if(c.reviewWarning) card.append(node('div','person-warning',c.reviewWarning));
       if(c.sourceFull) card.append(node('div','original','인식 전체 원문: '+c.sourceFull+'\n'+(c.extractionNote||'')));
