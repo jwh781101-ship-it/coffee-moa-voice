@@ -216,3 +216,14 @@ test('스트림 body도 읽는다', async () => {
     });
   });
 });
+
+test('읽을 수 없는 본문은 500이 아니라 400으로 답한다', async () => {
+  await withEnv({GEMINI_API_KEY: 'test-key'}, async () => {
+    const res = makeRes();
+    async function* broken() { throw new Error('stream already consumed'); }
+    const req = {method: 'POST', headers: {}, [Symbol.asyncIterator]: broken};
+    await handler(req, res);
+    assert.equal(res.statusCode, 400);
+    assert.equal(res.payload.error, 'bad_request');
+  });
+});

@@ -48,12 +48,19 @@ async function readBody(req) {
   if (typeof body === 'string') return parseBodyString(body);
   if (body && typeof body === 'object') return body;
   if (!req || typeof req[Symbol.asyncIterator] !== 'function') return {};
+  if (req.readableEnded) return {};
   const chunks = [];
   let size = 0;
-  for await (const chunk of req) {
-    size += chunk.length;
-    if (size > MAX_BODY_BYTES) throw core.makeError('too_large', '요청 본문이 너무 큽니다.', 413);
-    chunks.push(chunk);
+  try {
+    for await (const chunk of req) {
+      size += chunk.length;
+      if (size > MAX_BODY_BYTES) throw core.makeError('too_large', '요청 본문이 너무 큽니다.', 413);
+      chunks.push(chunk);
+    }
+  } catch (error) {
+    if (error && error.status) throw error;
+    // 플랫폼이 JSON 파싱에 실패해 본문을 이미 읽어 버린 경우 등.
+    throw core.makeError('bad_request', '요청 본문을 읽지 못했습니다. JSON 형식을 확인해 주세요.', 400);
   }
   if (!size) return {};
   return parseBodyString(Buffer.concat(chunks).toString('utf8'));
