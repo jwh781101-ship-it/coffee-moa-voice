@@ -43,7 +43,13 @@ function parseBodyString(raw) {
 }
 
 async function readBody(req) {
-  const body = req.body;
+  let body;
+  try {
+    // Vercel은 잘못된 JSON 본문을 만나면 req.body getter에서 던진다.
+    body = req && req.body;
+  } catch (_) {
+    throw core.makeError('bad_request', '요청 본문이 올바른 JSON 객체가 아닙니다.', 400);
+  }
   if (Buffer.isBuffer(body)) return parseBodyString(body.toString('utf8'));
   if (typeof body === 'string') return parseBodyString(body);
   if (body && typeof body === 'object') return body;
