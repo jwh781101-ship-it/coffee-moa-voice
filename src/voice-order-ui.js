@@ -72,18 +72,25 @@ function voiceRowHTML(c, i) {
 function voiceCardHTML() {
   const n = voiceCandidates.length, q = voiceCandidates.reduce((a, c) => a + (Number(c.qty) || 0), 0);
   const label = voiceState === 'recording' ? '■ 녹음 마치기' : voiceState === 'analyzing' ? '정리 중…' : '🎙️ 말로 주문';
-  return '<section class="card voice-card" id="voiceCard"><div class="section-head voice-head"><h2><span class="step">🎙️</span>말로 주문 추가</h2><small>' + (n ? n + '건 · ' + q + '잔 확인 중' : '브랜드까지 알아들어요') + '</small></div>'
+  return '<section class="card voice-card" id="voiceCard"><div class="section-head voice-head"><h2><span class="step">🎙️</span>말로 주문 추가</h2><small id="voiceHeadCount">' + (n ? n + '건 · ' + q + '잔 확인 중' : '브랜드까지 알아들어요') + '</small></div>'
     + '<p class="voice-help">예: “스타벅스 아아 두 잔, 메가커피 딸바 하나, 민지님 컴포즈 라떼 한 잔”</p>'
     + '<div class="voice-actions">'
     + '<button class="btn primary voice-rec" data-action="voiceRecord"' + (voiceState === 'recording' ? ' data-rec="on"' : '') + '>' + label + '</button>'
     + '<button class="btn" data-action="voiceText">직접 입력</button>'
-    + (n ? '<button class="btn" data-action="voiceClear">후보 비우기</button>' : '')
+    + '<span id="voiceClearSlot">' + (n ? '<button class="btn" data-action="voiceClear">후보 비우기</button>' : '') + '</span>'
     + '</div><div id="voiceBody"></div></section>';
 }
 
 function voiceRenderBody() {
   const el = $('voiceBody');
   if (!el) return;
+  const head = $('voiceHeadCount');
+  if (head) {
+    const qty = voiceCandidates.reduce((a, c) => a + (Number(c.qty) || 0), 0);
+    head.textContent = voiceCandidates.length ? voiceCandidates.length + '건 · ' + qty + '잔 확인 중' : '브랜드까지 알아들어요';
+  }
+  const clearSlot = $('voiceClearSlot');
+  if (clearSlot) clearSlot.innerHTML = voiceCandidates.length ? '<button class="btn" data-action="voiceClear">후보 비우기</button>' : '';
   const parts = [];
   if (voiceState === 'recording') parts.push('<p class="voice-status live"><span class="voice-dot"></span>듣고 있어요 · 말씀하세요</p>');
   else if (voiceNote) parts.push('<p class="voice-status">' + h(voiceNote) + '</p>');
