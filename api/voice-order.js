@@ -150,14 +150,7 @@ async function handler(req, res) {
       audioBase64: input.audioBase64,
       mimeType: input.mimeType,
     });
-    sendJson(res, 200, {
-      ok: true,
-      model: result.model,
-      analysis: input.audioBase64 ? 'audio' : 'text',
-      transcript: result.transcript,
-      items: result.items,
-      unresolved: result.unresolved,
-    });
+    // 응답을 보내기 전에 기록을 마친다(서버리스는 응답 뒤에 함수가 멈출 수 있다). 최대 0.6초.
     await logAiUsage({
       provider: 'gemini',
       model: result.model,
@@ -165,6 +158,14 @@ async function handler(req, res) {
       input_tokens: (result.usage && result.usage.input) || 0,
       output_tokens: (result.usage && result.usage.output) || 0,
       meta: {items: (result.items || []).length},
+    });
+    sendJson(res, 200, {
+      ok: true,
+      model: result.model,
+      analysis: input.audioBase64 ? 'audio' : 'text',
+      transcript: result.transcript,
+      items: result.items,
+      unresolved: result.unresolved,
     });
   } catch (error) {
     const status = Number.isInteger(error && error.status) ? error.status : 500;
