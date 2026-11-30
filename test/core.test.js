@@ -160,3 +160,53 @@ test('callGemini가 키 누락·업스트림 실패를 구분해 알린다', asy
   );
   await assert.rejects(core.callGemini({apiKey: 'k'}, {fetchImpl: async () => jsonResponse(200, {})}), /분석할 음성이나 텍스트/);
 });
+
+test('normalizeBrand가 브랜드 별칭을 커피모아 브랜드 id로 맞춘다', () => {
+  assert.deepEqual(core.normalizeBrand('스타벅스'), {id: 'starbucks', name: '스타벅스'});
+  assert.deepEqual(core.normalizeBrand('스벅'), {id: 'starbucks', name: '스타벅스'});
+  assert.deepEqual(core.normalizeBrand('메가커피'), {id: 'mega', name: '메가MGC커피'});
+  assert.deepEqual(core.normalizeBrand('메가'), {id: 'mega', name: '메가MGC커피'});
+  assert.deepEqual(core.normalizeBrand('컴포즈'), {id: 'compose', name: '컴포즈커피'});
+  assert.deepEqual(core.normalizeBrand('투썸'), {id: 'twosome', name: '투썸플레이스'});
+  assert.deepEqual(core.normalizeBrand('빽다방'), {id: 'paik', name: '빽다방'});
+  assert.deepEqual(core.normalizeBrand('더벤티'), {id: 'theventi', name: '더벤티'});
+  assert.deepEqual(core.normalizeBrand(''), {id: '', name: ''});
+  assert.deepEqual(core.normalizeBrand('파리바게뜨'), {id: '', name: '파리바게뜨'});
+});
+
+test('프롬프트와 스키마에 브랜드 지침이 들어 있다', () => {
+  assert.match(core.SYSTEM_PROMPT, /\[브랜드\]/);
+  assert.match(core.SYSTEM_PROMPT, /앞 주문의 브랜드를 다음 주문에 물려주지 않는다/);
+  const item = core.ORDER_SCHEMA.properties.items.items;
+  assert.ok(item.properties.brandName, 'brandName이 스키마에 없습니다.');
+  assert.ok(item.required.includes('brandName'));
+  assert.equal(core.BRANDS.length, 15);
+});
+
+test('normalizeResult가 브랜드별 주문을 나눠 담는다', () => {
+  const result = core.normalizeResult({
+    transcript: '스타벅스 아아 두 잔, 메가커피 딸바 하나, 민지님 컴포즈 라떼 한 잔',
+    items: [
+      {customerName: '', brandName: '스타벅스', menuName: '아메리카노', temperature: '아이스', quantity: 2, rawText: '스타벅스 아아 두 잔', confidence: 'high'},
+      {customerName: '', brandName: '메가커피', menuName: '딸바', temperature: '', quantity: 1, rawText: '메가커피 딸바 하나', confidence: 'high'},
+      {customerName: '민지님', brandName: '컴포즈', menuName: '라떼', temperature: '', quantity: 1, rawText: '민지님 컴포즈 라떼 한 잔', confidence: 'medium'},
+      {customerName: '', brandName: '', menuName: '아메리카노', temperature: '아이스', quantity: 1, rawText: '아아 하나', confidence: 'high'},
+    ],
+  });
+  assert.deepEqual(result.items.map(item => [item.brandId, item.brandName, item.customerName, item.menuName, item.temperature, item.quantity]), [
+    ['starbucks', '스타벅스', '', '아메리카노', '아이스', 2],
+    ['mega', '메가MGC커피', '', '딸기 바나나', '', 1],
+    ['compose', '컴포즈커피', '민지', '라떼', '', 1],
+    ['', '', '', '아메리카노', '아이스', 1],
+  ]);
+});
+
+test('메뉴 이름 앞에 붙은 브랜드만 떼어 내고 메뉴는 그대로 둔다', () => {
+  const compose = core.normalizeBrand('컴포즈');
+  assert.equal(core.stripBrandFromMenu('컴포즈 라떼', compose), '라떼');
+  assert.equal(core.stripBrandFromMenu('컴포즈커피 아이스 라떼', compose), '아이스 라떼');
+  assert.equal(core.stripBrandFromMenu('라떼', compose), '라떼');
+  const mega = core.normalizeBrand('메가');
+  assert.equal(core.stripBrandFromMenu('메가리카노', mega), '메가리카노');
+  assert.equal(core.stripBrandFromMenu('메가 아메리카노', mega), '아메리카노');
+});

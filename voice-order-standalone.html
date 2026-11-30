@@ -1,0 +1,688 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f7f2e9">
+  <meta name="description" content="말과 텍스트로 함께 마실 커피를 정리해요.">
+  <link rel="manifest" href="./voice-order.webmanifest">
+  <link rel="apple-touch-icon" href="./coffee-moa-apple-touch-v1.png">
+  <style>:root{color-scheme:light;--ink:#32261e;--muted:#7f7166;--cream:#f7f2e9;--white:#fffdfa;--brown:#70472f;--line:#eee5da;--accent:#d26c45}*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 85% 4%,#f3dfc9 0,transparent 28%),var(--cream);font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--ink);line-height:1.55;word-break:keep-all;overflow-wrap:break-word}.shell{max-width:620px;margin:auto;padding:32px 18px calc(36px + env(safe-area-inset-bottom))}.hero{padding:0 4px 22px}.brand{display:flex;align-items:center;gap:10px;color:var(--brown);font-size:12px;font-weight:850;letter-spacing:.12em}.brand-mark{display:grid;place-items:center;width:42px;height:42px;border-radius:15px;background:#ead8c5;font-size:22px}.brand small{display:block;font-size:9px;letter-spacing:.18em;color:#a5846c}.hero h1{font-size:clamp(29px,7vw,40px);line-height:1.28;letter-spacing:-.06em;margin:27px 0 8px}.hero em{font-style:normal;color:var(--brown)}.hero p,.hint,.note,footer{color:var(--muted)}.hero p{margin:0;font-size:15px}.card{background:var(--white);border:1px solid #f0e8de;border-radius:24px;padding:22px;margin-bottom:15px;box-shadow:0 10px 35px #5c3b2010}.voice-card{background:linear-gradient(145deg,#fffdfa,#fff8ef)}.eyebrow{font-size:10px;font-weight:850;letter-spacing:.14em;color:#b0917c}.pill{float:right;letter-spacing:0;font-size:12px;color:#79523a;background:#f4e6d7;padding:4px 10px;border-radius:30px}.section-head{display:flex;justify-content:space-between;align-items:center}.step{color:#d8c5b5;font-weight:800;font-size:24px}h2{font-size:21px;letter-spacing:-.04em;margin:8px 0 2px}.hint{font-size:13px;margin:3px 0 16px}button{font:inherit;cursor:pointer;min-height:48px;border-radius:14px;font-weight:750;touch-action:manipulation}button:focus-visible,textarea:focus-visible{outline:3px solid #d9895b;outline-offset:2px}button:disabled{opacity:.48;cursor:not-allowed}.primary{width:100%;min-height:64px;padding:0 12px;line-height:1.3;background:var(--brown);border:0;color:white;font-size:18px;box-shadow:0 7px 16px #70472f33}.primary span{font-size:13px;color:#ffd6b6;margin-right:6px}.primary:not(:disabled):active{transform:scale(.99)}.voice-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.voice-actions[hidden],[hidden]{display:none!important}.voice-actions button{flex:1}.secondary,.outline{border:1px solid #ddcbb9;background:#fff;color:var(--brown);padding:9px 14px}.quiet{border:0;background:transparent;color:var(--muted);padding:9px 12px;font-size:13px}.note{font-size:12px;margin:14px 0 0}.message{font-size:13px;color:#9b502f;margin:8px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}.message:empty{display:none}textarea{display:block;width:100%;resize:vertical;border:1px solid #e7ddd1;border-radius:14px;background:#fcfaf7;padding:14px;font:inherit;font-size:16px;min-height:110px;color:var(--ink)}.interim{color:#9b806e;font-size:13px;min-height:0;white-space:pre-wrap}.interim:empty{display:none}.full{width:100%;margin-top:12px}.unresolved{margin-top:16px;border-radius:14px;background:#fff2e8;color:#874d32;padding:14px;font-size:13px}.unresolved ul{padding-left:19px;margin:6px 0}.unresolved p{margin:0}.count{display:inline-grid;place-items:center;border-radius:50%;background:#f3e6d9;color:var(--brown);font-size:13px;width:28px;height:28px}.empty{text-align:center;padding:24px 0;color:#aa9788;font-size:14px}.empty span{font-size:28px}.menu-group{padding:16px 0;border-bottom:1px solid var(--line)}.menu-heading{display:flex;justify-content:space-between;gap:10px;align-items:baseline;font-weight:800}.menu-heading span{color:var(--accent)}.order{display:grid;grid-template-columns:1fr auto;gap:6px 8px;align-items:center;padding-top:12px}.order-info{min-width:0}.person{font-weight:700;font-size:14px}.original{font-size:12px;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}.controls{display:flex;align-items:center;gap:2px}.controls button{min-width:48px;padding:0 8px;background:#f8f3ed;border:0;color:var(--brown);font-size:19px}.controls .remove{font-size:12px;background:transparent;color:#ab8270}.qty{min-width:24px;text-align:center;font-weight:750}.result-actions{display:flex;gap:8px;flex-wrap:wrap;padding-top:16px}.result-actions .outline{flex:1;font-size:13px}.danger{color:#ac6651}footer{font-size:11px;padding:4px 7px;line-height:1.6}footer p{margin:8px 0}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}@media(max-width:360px){.shell{padding-left:12px;padding-right:12px}.card{padding:18px}.order{grid-template-columns:1fr}.controls{justify-content:flex-end}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+.person-warning{color:#963e24;background:#fff0e6;border-left:3px solid #bd6543;border-radius:4px;padding:5px 8px;margin:5px 0;font-size:12px;font-weight:750;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere}
+
+.candidate{border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0}.candidate label{display:block;color:var(--muted);font-size:12px;font-weight:700}.candidate input{width:100%;font:inherit;font-size:16px;color:var(--ink);border:1px solid #e7ddd1;border-radius:10px;padding:10px;margin:5px 0}.candidate .controls{justify-content:flex-start}.candidate .original{margin:5px 0}.candidate-issue{white-space:pre-wrap;overflow-wrap:anywhere}input:focus-visible{outline:3px solid #d9895b;outline-offset:2px}
+
+.resume-option{display:flex;align-items:center;gap:9px;font-size:14px;font-weight:700;margin-top:14px}.resume-option input{width:20px;height:20px;accent-color:var(--brown)}
+
+#candidate-section,#retry-panel{scroll-margin-top:16px}.retry-card .message{margin:6px 0 12px}.retry-card button{width:100%}
+
+.candidate-issue input{display:block;width:100%;font:inherit;font-size:16px;color:var(--ink);border:1px solid #e7ddd1;border-radius:10px;padding:10px;margin:8px 0}.candidate-issue button{margin:4px 4px 4px 0}
+
+@media(max-width:380px){.primary{font-size:17px;padding:0 8px}.voice-actions button{padding:9px 8px}.pill{padding:4px 8px}}
+</style>
+  <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="커피모아 음성"><title>커피모아 음성 주문</title>
+</head>
+<body>
+<main class="shell">
+  <header class="hero"><div class="brand"><span class="brand-mark" aria-hidden="true">☕</span><span>COFFEE MOA <small>VOICE ORDER</small></span></div><h1>한마디로 모으는<br><em>우리의 커피 주문</em></h1><p>메뉴와 수량, 이름을 편하게 말해 주세요.</p></header>
+  <section class="card voice-card" aria-labelledby="voice-title">
+    <div class="eyebrow">VOICE ORDER <span class="pill" id="status">준비됐어요</span></div>
+    <h2 id="voice-title">주문을 들려주세요</h2>
+    <p class="hint">예: “민지님 아이스 아메리카노 두 잔, 수현님 따뜻한 라떼 한 잔”</p>
+    <button class="primary" id="listen" type="button"><span aria-hidden="true">●</span> 음성으로 주문 듣기</button>
+    <div class="voice-actions" id="voice-actions" hidden><button class="secondary" id="stop" type="button">마이크 끄기</button><button class="quiet" id="recover" type="button">연결 초기화</button></div>
+    <p class="note">버튼을 누르고 말씀하신 뒤, 끝나면 다시 눌러 주세요. 여러 잔을 붙여 말해도 됩니다.</p>
+    <p id="message" class="message" role="status" aria-live="polite"></p>
+  </section>
+  <section class="card" aria-labelledby="transcript-title"><div class="section-head"><div><div class="eyebrow">YOUR WORDS</div><h2 id="transcript-title">말한 내용 확인</h2></div><span class="step">01</span></div><p class="hint">내용을 고치거나 직접 입력한 뒤 후보를 만들 수 있어요.</p><label class="sr-only" for="transcript">주문 문장</label><textarea id="transcript" rows="4" placeholder="주문을 말하거나 여기에 직접 입력해 주세요."></textarea><p id="interim" class="interim" aria-live="polite"></p><button class="outline full" id="add" type="button">텍스트에서 후보 만들기</button><div id="unresolved" class="unresolved" hidden><strong>확인 필요</strong><ul id="unresolved-list"></ul><p>확인이 필요한 항목만 따로 입력·수정해 취합해 주세요. 원문 전체를 다시 취합하면 중복될 수 있어요.</p><button id="clear-pending" class="quiet" type="button">확인 필요 항목 지우기</button></div></section>
+  <section class="card" id="candidate-section" aria-labelledby="candidate-title" hidden><div class="section-head"><div><div class="eyebrow">REVIEW</div><h2 id="candidate-title" tabindex="-1">인식 후보 확인</h2></div></div><p class="hint">수량과 메뉴를 확인하고 한 번에 추가하세요. +로 수량을 조절할 수 있고, 확인이 필요한 내용은 합산되지 않아요.</p><p id="candidate-save-warning" class="unresolved" role="alert" hidden></p><p id="voice-queue-status" class="message" role="status" aria-live="polite"></p><div id="candidates"></div><div id="candidate-issues" class="unresolved" hidden></div><p class="note">듣는 중에도 후보를 확인해 합계에 추가할 수 있어요. 겹치는 주문은 자동으로 합산하지 않아요.</p><div class="result-actions"><button id="candidate-stop" class="quiet" type="button" hidden>마이크 끄기</button><button id="confirm-candidates" class="secondary" type="button">확인하고 합계에 추가</button><button id="cancel-candidates" class="quiet" type="button">후보 취소</button></div></section>
+  <section class="card retry-card" id="retry-panel" tabindex="-1" aria-labelledby="retry-title" hidden><h2 id="retry-title">다음 주문 음성 인식</h2><p id="retry-message" class="message" role="status" aria-live="polite"></p><button id="retry-listen" class="secondary" type="button" hidden>다시 말하기</button><button id="retry-recognition" class="quiet" type="button" hidden>브라우저 음성 인식으로 말하기</button></section>
+  <section class="card" aria-labelledby="result-title"><div class="section-head"><div><div class="eyebrow">ORDER LIST</div><h2 id="result-title" tabindex="-1">모인 주문 <span id="total-count" class="count">0</span></h2></div><span class="step">02</span></div><div id="empty" class="empty"><span aria-hidden="true">☕</span><p>아직 모인 주문이 없어요.<br>첫 주문을 들려주세요!</p></div><div id="results"></div><p id="copy-exclusion" class="note" role="status" hidden></p><div class="result-actions"><button id="undo" class="outline" type="button">최근 추가 되돌리기</button><button id="copy" class="outline" type="button">주문 복사</button><button id="clear" class="quiet danger" type="button">전체 초기화</button></div></section>
+  <footer><p>음성과 텍스트는 커피모아 서버(Vercel)를 거쳐 Google Gemini로 전송해 주문을 나눕니다. 앱과 서버는 녹음 파일을 저장하지 않으며, 전송된 음성은 주문을 나누는 처리에만 쓰입니다. 연결이 안 되면 기기 안의 음성 인식과 규칙 분석으로 대신합니다.</p><p>마이크 사용에는 HTTPS 페이지와 사용 권한이 필요합니다. 브라우저·네트워크에 따라 음성 인식이 일찍 끝날 수 있어요. 지원하지 않으면 텍스트로 입력해 주세요.</p></footer>
+</main>
+<script>(function (root, factory) {
+  const api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  if (root) root.CoffeeVoiceParser = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+  const names = {한:1,하나:1,두:2,둘:2,세:3,셋:3,네:4,넷:4,다섯:5,여섯:6,일곱:7,여덟:8,아홉:9,열:10,스무:20,스물:20,서른:30,마흔:40,쉰:50,예순:60,일흔:70,여든:80,아흔:90,일:1,이:2,삼:3,사:4,오:5,육:6,칠:7,팔:8,구:9,십:10};
+  const nums = '다섯|여섯|일곱|여덟|아홉|하나|스무|스물|서른|마흔|예순|일흔|여든|아흔|한|두|둘|세|셋|네|넷|열|쉰|일|이|삼|사|오|육|칠|팔|구|십';
+  function number(s) {
+    if (/^\d+$/.test(s)) return Number(s);
+    if (names[s]) return names[s];
+    for (const [k,v] of Object.entries(names).sort((a,b)=>b[0].length-a[0].length)) {
+      if (v >= 10 && s.startsWith(k) && names[s.slice(k.length)] && names[s.slice(k.length)] < 10) return v + names[s.slice(k.length)];
+    }
+    if (/^[이삼사오육칠팔구]십[일이삼사오육칠팔구]?$/.test(s)) return names[s[0]]*10+(names[s[2]]||0);
+    return NaN;
+  }
+  const menuRe = /(?:아이스|따뜻한|따뜻하게|뜨거운|핫)\s*(?:바닐라\s*라떼|카페\s*라떼|카페\s*모카|카푸치노|아메리카노|아메|라떼|콜드\s*브루|녹차|유자차)|아이스\s*티|바닐라\s*라떼|카페\s*라떼|카페\s*모카|카푸치노|아메리카노|콜드\s*브루|녹차|유자차|라떼|뜨아|따아|뜨라|아아|아라|아바라|뜨바라|딸바|아샷추|딸기\s*바나나|자몽허니\s*블랙티|자몽허니/g;
+  function canonicalMenu(raw) {
+    if (typeof raw !== 'string') return null;
+    const v=raw.replace(/\s+/g,'');
+    if (v==='아아') return '아이스아메리카노';
+    if (v==='아라') return '아이스라떼';
+    if (v==='뜨아'||v==='따아') return '따뜻한아메리카노';
+    if (v==='뜨라'||v==='따라') return '따뜻한라떼';
+    if (v==='아바라'||v==='아바라떼') return '아이스바닐라라떼';
+    if (v==='뜨바라') return '따뜻한바닐라라떼';
+    if (v==='딸바'||v==='딸바주스'||v==='딸기바나나'||v==='딸기바나나주스') return '딸기바나나';
+    if (v==='아샷추') return '아이스티샷추가';
+    if (v==='자몽허니') return '자몽허니블랙티';
+    if (v==='아이스티'||v==='아이스티샷추가'||v==='자몽허니블랙티'||v==='콜드브루'||v==='녹차'||v==='유자차') return v;
+    const m=v.match(/^(아이스|따뜻한|따뜻하게|뜨거운|핫)(.+)$/);
+    if (!m) return null;
+    const temp=m[1]==='아이스'?'아이스':'따뜻한';
+    const base=m[2]==='아메'?'아메리카노':m[2]==='카페라떼'?'라떼':m[2];
+    if (base==='콜드브루' && temp==='따뜻한') return null;
+    return temp+base;
+  }
+  const countAfter = new RegExp('^\\s*((?:' + nums + ')(?:\\s*(?:' + nums + '))?|\\d+)\\s*(잔|개)', 'u');
+  const countBefore = new RegExp('(' + nums + '|\\d+)\\s*(잔|개)\\s*$', 'u');
+  const innocuous = /^(?:(?:저는|나는|저|제|저도|그리고|그다음|주세요|부탁해요|부탁합니다|주문|이요|요|랑|하고|와|과|는|은|을|를|이|가|도|좀|하나|한잔|요청|추가|각각)\s*)*$/;
+  // Fallback is deliberately atomic: any uncertain boundary rejects the whole utterance.
+  // Returned orders are review candidates; the app, not the parser, commits them.
+  function arbitraryMenus(value) {
+    if (typeof value !== 'string' || !value.trim()) return null;
+    const fail = reason => ({orders:[], unresolved:[{text:value.trim(),reason}]});
+    // Do not reinterpret a failed control operation as a new drink.
+    if (/(?:취소|정정|변경|바꿔|바꾸|말고|아니(?:요|고|야|다)?|빼(?:고|줘|주세요|요)?|(?:^|\s)중(?:에|에서|\s)|씩(?:\s|$)|각각|나눠|나누|분배|반씩)/.test(value)) return null;
+    if (/(?:\d|[한두세네])\s*(?:~|〜|∼|–|—|-)\s*(?:\d|[한두세네])/.test(value)) return fail('수량 범위 확인 필요');
+    if (/\d+\.\d+\s*(?:잔|개)/.test(value)) return fail('소수 수량 확인 필요');
+    const parts=value.split(/[,，、;；!?！？\n]|(?<!\d)\.|\.(?!\d)|。/).map(x=>x.trim()).filter(Boolean);
+    if (!parts.length) return null;
+    const quantityRe=new RegExp('(?<![\\d.])((?:' + nums + ')(?:\\s*(?:' + nums + '))?|\\d+)\\s*(잔|개)', 'gu');
+    const results=[]; let allExplicit=true;
+    for (let part of parts) {
+      let person=null;
+      const pm=part.match(/^([가-힣]{2,4})(?:(?:님|씨)\s*(?:은|는|이|가|의|:)?|\s*:)\s*/);
+      if(pm){person=pm[1];part=part.slice(pm[0].length).trim();}
+      const matches=[...part.matchAll(quantityRe)];
+      if (!matches.length) {
+        allExplicit=false;
+        if (parts.length>1 || results.length) return fail('여러 메뉴의 수량 또는 경계 확인 필요');
+        matches.push(null);
+      }
+      let cursor=0;
+      for(const m of matches) {
+        let name=(m?part.slice(cursor,m.index):part.slice(cursor)).trim();
+        if (!m) name=name.replace(/\s+(?:주세요|부탁해요|부탁합니다)\s*$/, '').trim();
+        if (results.length) name=name.replace(/^(?:이요|요|주세요|부탁해요|부탁합니다)\s+/, '').trim();
+        name=name.replace(/^(?:(?:저는|나는|저도|그리고|그다음|주문)\s+)+/,'').trim();
+        // A final syllable, even when spaced, may be part of the menu. Preserve it.
+
+        const named=name.match(/^([가-힣]{2,4})(?:(?:님|씨)\s*(?:은|는|이|가|의|:)?|\s*:)\s*/);
+        if(named){person=named[1];name=name.slice(named[0].length).trim();}
+        if (!name || name.length>60 || /[,:;!?！？。]/.test(name)) return fail('메뉴 경계 확인 필요');
+        if (/(?:주세요|부탁|먹었|마셨|좋아|싫어|어제|오늘|내일|날씨|회의|사람|누구|뭐야|인가요|할까요|입니다|했어|했어요|같아|같아요|도요|라지|벤티|감사|고마워|안녕|이에요|예요|어요|아요|와요|워요|네요|군요|습니다|하자|해요|됐어|겠어|는데|까요|거야|거예요)/.test(name)) return fail('주문 여부 또는 메뉴 확인 필요');
+        if (/(?:\s|^)(?:한|두|세|네|다섯|여섯|일곱|여덟|아홉|열|\d+)\s*$/.test(name)) return fail('수량 단위 또는 메뉴 경계 확인 필요');
+        if (/(?:랑|하고|와|과)\s+/.test(name)) return fail('복수 메뉴 여부 확인 필요');
+        if (/\d+\s*(?:잔|개)/.test(name)) return fail('수량 확인 필요');
+        const n=m?number(m[1].replace(/\s+/g,'')):1;
+        if (!Number.isSafeInteger(n)||n<1||n>5) return fail('수량 확인 필요');
+        if (/^(?:아하|네|응|그래|알겠어|안녕)$/.test(name)) return fail('주문 여부 확인 필요');
+        if (/(?:아아|아라|뜨아|따아|뜨라)요(?:\s|$)/.test(name) || /(?:맛\s*음료)/.test(name)) return fail('메뉴 표현 확인 필요');
+        const known=[...name.matchAll(menuRe)];
+        if (known.length>1 && known.every(x=>/^(?:아아|아라|뜨아|따아|뜨라)$/.test(x[0]))) return fail('반복된 메뉴의 수량이 불분명함');
+        const exact=known.length===1 && known[0].index===0 && known[0][0].length===name.length;
+        const norm=exact?canonicalMenu(name):null;
+        // Explicitly contradictory temperature remains unresolved; no temperature is invented.
+        if (exact && !norm && /^(?:따뜻한|따뜻하게|뜨거운|핫)\s*콜드\s*브루$/.test(name)) return fail('메뉴 또는 온도 확인 필요');
+        const menu=norm || name;
+        results.push(person?{menu,quantity:n,person,personWarning:'음성 인식 오류 가능. 이름 확인 필요'}:{menu,quantity:n,person:null});
+        person=null; // A following order is not automatically the same person's.
+        cursor=m?m.index+m[0].length:part.length;
+      }
+      const tail=part.slice(cursor).trim();
+      if(tail && !/^(?:이요|요|을|를|은|는|이|가|도|주세요|부탁해요|부탁합니다|주문이요|추가요)(?:\s*(?:주세요|부탁해요|부탁합니다))?$/.test(tail)) return fail('마지막 메뉴 또는 수량 확인 필요');
+    }
+    if (!allExplicit && results.length>1) return fail('여러 메뉴의 수량 확인 필요');
+    return results.length?{orders:results,unresolved:[]}:null;
+  }
+  function parseTranscript(input) {
+    const orders = [], unresolved = [];
+    if (!(typeof input === 'string' || Array.isArray(input))) return {orders, unresolved:[{text:String(input),reason:'입력은 문자열 또는 문자열 배열이어야 합니다'}]};
+    const texts = Array.isArray(input) ? input.slice(0,1) : [input];
+    if (Array.isArray(input) && input.length > 1) unresolved.push({text:'추가 인식 후보 '+(input.length-1)+'개',reason:'대체 인식 후보는 합산하지 않음. 첫 번째 후보만 사용'});
+    function issue(text, reason) { if (text && text.trim()) unresolved.push({text:text.trim(),reason}); }
+    function parsePart(raw, mode) {
+      let text = raw.trim(); if (!text) return;
+      const initialOrderCount=orders.length, initialIssueCount=unresolved.length;
+      let person = null;
+      const personMatch = text.match(/^([가-힣]{2,4})(?:(?:님|씨)\s*(?:은|는|이|가|의|:)?|\s*:)\s*/);
+      if (personMatch) { person = personMatch[1]; text = text.slice(personMatch[0].length); }
+      const matches = [...text.matchAll(menuRe)];
+      if (!matches.length) { issue(raw,'인식하지 못한 내용'); return; }
+      for (let i=1;i<matches.length;i++) {
+        const prev=matches[i-1], cur=matches[i];
+        const between=text.slice(prev.index+prev[0].length,cur.index);
+        if (canonicalMenu(prev[0]) && canonicalMenu(prev[0])===canonicalMenu(cur[0]) && !countAfter.test(between)) {
+          issue(raw,'반복된 메뉴의 수량이 불분명함'); return;
+        }
+      }
+      let cursor = 0, added = 0;
+      for (let i=0;i<matches.length;i++) {
+        if (i>0) person=null; // Do not infer the person for a later order.
+        const m=matches[i], start=m.index, end=start+m[0].length;
+        let prefix=text.slice(cursor,start), before=prefix.match(countBefore), quantity=1;
+        if (before) { quantity=number(before[1]); prefix=prefix.slice(0,before.index); }
+        const nextStart = i+1<matches.length ? matches[i+1].index : text.length;
+        const after=text.slice(end,nextStart); const cm=after.match(countAfter);
+        let consumed=0;
+        if(cm) { if(before) { issue(raw,'수량 표현이 중복되어 확인 필요'); cursor=end+cm[0].length; continue; } quantity=number(cm[1].replace(/\s+/g,'')); consumed=cm[0].length; }
+        const suffix = after.slice(consumed);
+        const badPrefix = !innocuous.test(prefix.trim());
+        const attached = /^[가-힣]/.test(after) && !/^(?:은|는|이|가|을|를|도|랑|하고|와|과|요|한|두|세|네|다섯|여섯|일곱|여덟|아홉|열|스무|스물|서른|마흔|쉰|예순|일흔|여든|아흔|잔|개)/.test(after);
+        const normalizedMenu = canonicalMenu(m[0]);
+        const ambiguous = !normalizedMenu;
+        const incompleteCount = !cm && new RegExp('^\\s*(?:' + nums + '|\\d+)(?:\\s|$)').test(after);
+        if (badPrefix || attached) issue((prefix + m[0] + (cm ? cm[0] : '')).trim(),'메뉴 또는 수식어를 확실히 인식하지 못함');
+        else if (incompleteCount) issue(m[0]+after,'수량 단위 확인 필요');
+        else if (ambiguous) issue(m[0]+(cm?cm[0]:''),'메뉴 또는 온도 확인 필요');
+        else if (!Number.isSafeInteger(quantity) || quantity < 1 || quantity > 5) issue(m[0]+(cm?cm[0]:''),'수량 확인 필요');
+        else { orders.push(person ? {menu:normalizedMenu, quantity, person, personWarning:'음성 인식 오류 가능. 이름 확인 필요'} : {menu:normalizedMenu, quantity, person}); added++; }
+        cursor=end+consumed;
+        if (i===matches.length-1 && suffix.trim() && !innocuous.test(suffix.trim())) issue(suffix,'인식하지 못한 내용');
+      }
+      if (unresolved.length > initialIssueCount) orders.splice(initialOrderCount);
+      if (mode==='replace' && added) {
+        const pos=orders.length-added-1;
+        if(pos>=0) orders.splice(pos,1); else issue(raw,'정정할 이전 주문 없음');
+      }
+    }
+    function safeControlSentence(part) {
+      const control=/(?:취소|아니|아니다|아니야|말고|빼|바꿔|바꾸|변경|정정|중|씩|각각)/;
+      if (!control.test(part)) return true;
+      const validOne=(v)=>{const r=parseTranscript(v.trim());return r.orders.length===1 && r.unresolved.length===0;};
+      const correction=part.match(/^(.*?)\s+(?:아니|아니요|아니고|정정|정정할게요|말고)\s+(.+)$/);
+      if (correction && !control.test(correction[1]) && !control.test(correction[2]) && validOne(correction[1])) {
+        const count=correction[2].match(new RegExp('^(' + nums + '|\\d+)\\s*(?:잔|개)(?:이요|요)?$'));
+        return count ? number(count[1])>=1 && number(count[1])<=5 : validOne(correction[2]);
+      }
+      const subtract=part.match(new RegExp('^(.*?)\\s+(' + nums + '|\\d+)\\s*(?:잔|개)?\\s*빼(?:줘|주세요|요)?$'));
+      if (subtract && !control.test(subtract[1]) && validOne(subtract[1])) return number(subtract[2])>=1 && number(subtract[2])<=5;
+      const cancel=part.match(/^(.*?)\s*취소(?:해\s*주세요|해주세요|할게요|요)?$/);
+      if (cancel && !control.test(cancel[1])) return !cancel[1].trim() || validOne(cancel[1]);
+      return false;
+    }
+    for (const value of texts) {
+      if (typeof value !== 'string') { issue(String(value),'문자열이 아닌 발화'); continue; }
+      const priorOrders=orders.map(o=>({...o})), priorIssues=unresolved.length;
+      // Multiple recognized menus cannot silently acquire missing counts.
+      if (!/(?:취소|아니|정정|말고|빼|바꿔|바꾸|변경|씩|각각)/.test(value)) {
+        const known=[...value.matchAll(menuRe)];
+        const explicit=[...value.matchAll(new RegExp('(?<![\\d.])(?:' + nums + ')(?:\\s*(?:' + nums + '))?\\s*(?:잔|개)|(?<![\\d.])\\d+\\s*(?:잔|개)', 'gu'))];
+        if (known.length>1 && explicit.length<known.length) { issue(value,'여러 메뉴의 수량 또는 경계 확인 필요'); continue; }
+      }
+      const sentences=value.split(/[,.!?;\n]+/);
+      if (sentences.some(part=>!safeControlSentence(part.trim()))) { issue(value,'정정·취소·분배 표현을 확실히 해석할 수 없음'); continue; }
+      // A subtraction after a punctuation boundary can refer to a previous order.
+      // Do not turn it into a separate positive order before subtracting it.
+      if (sentences.some((part,i)=>i>0 && /빼/.test(part) && sentences.slice(0,i).some(x=>x.trim()))) {
+        issue(value,'문장 경계를 넘는 차감 대상 확인 필요'); continue;
+      }
+      if (/(?:아아|아라|아이스\s*아메(?:리카노)?|아이스\s*라떼)\s*도요/.test(value)) {
+        issue(value,'수량 승계 여부 확인 필요'); continue;
+      }
+      // The same menu repeated across sentence boundaries with an implicit
+      // count may be a repetition rather than an additional cup.
+      const seenMenus=new Map(); let ambiguousRepeat=false;
+      for (const part of sentences) {
+        if (/(?:취소|아니|정정|말고|빼|바꿔|변경|중|씩|각각)/.test(part)) continue;
+        for (const m of part.matchAll(menuRe)) {
+          const key=canonicalMenu(m[0]); if(!key) continue;
+          const prefix=part.slice(0,m.index), suffix=part.slice(m.index+m[0].length);
+          const explicit=!!(suffix.match(countAfter)||prefix.match(countBefore));
+          if (seenMenus.has(key) && (!explicit || !seenMenus.get(key))) ambiguousRepeat=true;
+          seenMenus.set(key,explicit);
+        }
+      }
+      if (ambiguousRepeat) { issue(value,'반복된 메뉴의 수량이 불분명함'); continue; }
+      for (let sentence of sentences) {
+        sentence=sentence.trim(); if(!sentence) continue;
+        // Explicit titles establish separate named utterances; never inherit a name across them.
+        const chunks=sentence.split(/(?<![가-힣])(?=[가-힣]{2,4}(?:(?:님|씨)\s*(?:은|는|이|가|의|:)?|\s*:)\s)/);
+        for (let chunk of chunks) {
+          chunk=chunk.trim(); if(!chunk) continue;
+          const correction=chunk.match(/^(.*?)\s*(?:아니(?:요|고)?|정정(?:할게요)?|말고)\s+(.+)$/);
+          if(correction) {
+            if(correction[1].trim()) parsePart(correction[1],null);
+            const n=correction[2].trim().match(new RegExp('^(' + nums + '|\\d+)\\s*(?:잔|개)(?:이요|요)?$'));
+            if(n) { const qty=number(n[1]); if(orders.length && qty>0 && qty<=5) orders[orders.length-1].quantity=qty; else issue(chunk,'정정할 주문 또는 수량 확인 필요'); }
+            else { if(orders.length) orders.pop(); else issue(chunk,'정정할 이전 주문 없음'); parsePart(correction[2],null); }
+            continue;
+          }
+          const subtract=chunk.match(new RegExp('^(.*?)\\s+(' + nums + '|\\d+)\\s*(?:잔|개)?\\s*빼(?:줘|주세요|요)?$'));
+          if(subtract) { if(subtract[1].trim()) parsePart(subtract[1],null); const n=number(subtract[2]); const last=orders[orders.length-1]; if(last && n>0 && n<=last.quantity) {last.quantity-=n;if(!last.quantity) orders.pop();} else issue(chunk,'차감할 주문 또는 수량 확인 필요'); continue; }
+          const cancel=chunk.match(/^(.*?)\s*(?:취소(?:해\s*주세요|해주세요|할게요|요)?|빼\s*주세요)\s*$/);
+          if(cancel) {
+            const target=cancel[1].trim();
+            if(!target) { if(orders.length) orders.pop(); else issue(chunk,'취소할 이전 주문 없음'); continue; }
+            const tmp=parseTranscript(target);
+            if(tmp.unresolved.length || tmp.orders.length!==1) { issue(chunk,'취소 대상을 확실히 확인할 수 없음'); continue; }
+            const t=tmp.orders[0]; let idx=-1;
+            if (!t.person && new Set(orders.filter(o=>o.menu===t.menu).map(o=>o.person)).size>1) { issue(chunk,'여러 사람의 주문 중 취소 대상 확인 필요'); continue; }
+            for(let i=orders.length-1;i>=0;i--) if(orders[i].menu===t.menu && (!t.person || orders[i].person===t.person) && (!/\d|[한두세네다섯여섯일곱여덟아홉열] *잔/.test(target) || orders[i].quantity===t.quantity)) {idx=i;break;}
+            if(idx<0) issue(chunk,'취소할 일치 주문 없음'); else orders.splice(idx,1);
+            continue;
+          }
+          parsePart(chunk,null);
+        }
+      }
+      if (unresolved.length>priorIssues) { orders.splice(0,orders.length,...priorOrders); }
+    }
+    if (unresolved.length && (typeof input === 'string' || (Array.isArray(input) && typeof input[0] === 'string'))) {
+      const fallback=arbitraryMenus(Array.isArray(input)?input[0]:input);
+      if (fallback) {
+        if (Array.isArray(input) && input.length>1) fallback.unresolved.unshift({text:'추가 인식 후보 '+(input.length-1)+'개',reason:'대체 인식 후보는 합산하지 않음. 첫 번째 후보만 사용'});
+        return fallback;
+      }
+    }
+    return {orders, unresolved};
+  }
+  return Object.freeze({parseTranscript, canonicalMenu});
+});</script><script src="./voice-order-gemini.js"></script><script>(() => {
+  'use strict';
+  const KEY = 'coffee-moa-voice-new:v1';
+  const $ = id => document.getElementById(id);
+  const el = Object.fromEntries(['listen','stop','recover','voice-actions','status','message','transcript','interim','add','unresolved','unresolved-list','total-count','empty','results','undo','copy','clear','clear-pending','candidate-section','candidates','candidate-issues','confirm-candidates','cancel-candidates','resume-listening','candidate-title','result-title','retry-panel','retry-message','retry-listen','retry-recognition','candidate-save-warning'].map(id => [id, $(id)]));
+  let orders = [], batches = [], pending = [], candidates = [], candidateIssues = [], session = null, sequence = 0, storageSafe = true, stagedText = null, retiring = null, voiceQueue = [], legacyQueue = undefined, storedExtras = {};
+  const validOrder = o => o && typeof o.menu === 'string' && o.menu.trim() && typeof o.person === 'string' && Number.isSafeInteger(o.quantity) && o.quantity > 0 && o.quantity <= 9999 && typeof o.original === 'string' && typeof o.id === 'string';
+  function message(text) { el.message.textContent = text; }
+  function focusWithoutScroll(target) { try { target.focus({preventScroll:true}); } catch (_) {} }
+  function showInView(target) { try { const reduced=globalThis.matchMedia && globalThis.matchMedia('(prefers-reduced-motion: reduce)').matches; target.scrollIntoView({behavior:reduced?'auto':'smooth',block:'start'}); } catch (_) {} }
+  function reviewCandidates() { el['retry-panel'].hidden=true; focusWithoutScroll(el['candidate-title']); showInView(el['candidate-section']); }
+  function showRetry(text, failed=false, offerRecognition=false) { el['retry-panel'].hidden=false; el['retry-message'].textContent=text; el['retry-listen'].hidden=!failed; const alt=el['retry-recognition']; if(alt) alt.hidden=!(failed && offerRecognition && recognitionSupported()); if(failed) { focusWithoutScroll(el['retry-listen']); showInView(el['retry-panel']); } }
+  function failListening(text, options) { message(text); showRetry(text,true,!!(options && options.recognition)); }
+  function warnUnsavedCandidates() { const text='후보가 화면 메모리에만 있어요. 새로고침하면 후보와 입력란 원문이 사라질 수 있으니 먼저 원문을 복사해 두고 저장 공간과 설정을 확인해 주세요. 같은 원문을 다시 후보로 만들면 중복될 수 있어요.'; el['candidate-save-warning'].textContent=text; el['candidate-save-warning'].hidden=false; message(text); }
+  function save() {
+    if (!storageSafe) { message('기존 저장 데이터를 읽지 못해 저장을 중지했어요. 데이터를 보호하기 위해 새로고침 전 복구해 주세요.'); return false; }
+    try { localStorage.setItem(KEY, JSON.stringify({...storedExtras, orders, batches, pending, candidates:candidates.filter(c=>!c.volatile), candidateIssues:candidateIssues.filter(i=>!i.volatile), ...(legacyQueue===undefined?{}:{voiceQueue:legacyQueue})})); el['candidate-save-warning'].hidden=true; return true; }
+    catch (_) { message('기기에 저장하지 못했어요. 저장 공간과 설정을 확인해 주세요. 새로고침하면 현재 주문이 사라질 수 있어요.'); return false; }
+  }
+  function load() {
+    try {
+      const data = JSON.parse(localStorage.getItem(KEY) || '{}');
+      if(!data || typeof data!=='object' || Array.isArray(data)) throw Error('invalid stored data');
+      const known=new Set(['orders','batches','pending','candidates','candidateIssues','voiceQueue']);
+      storedExtras=Object.fromEntries(Object.entries(data).filter(([key])=>!known.has(key)));
+      if (Array.isArray(data.orders)) orders = data.orders.filter(validOrder);
+      if (Array.isArray(data.batches)) batches = data.batches.filter(a => Array.isArray(a) && a.every(x => typeof x === 'string'));
+      if (Array.isArray(data.candidates)) candidates = data.candidates.filter(o => o && typeof o.menu === 'string' && typeof o.person === 'string' && Number.isSafeInteger(o.quantity) && o.quantity > 0 && o.quantity <= 9999 && typeof o.original === 'string' && typeof o.id === 'string');
+      if (Array.isArray(data.candidateIssues)) candidateIssues = data.candidateIssues.filter(x => x && typeof x.text === 'string' && typeof x.reason === 'string');
+      if (Array.isArray(data.pending)) pending = data.pending.filter(x => x && typeof x.text === 'string' && typeof x.reason === 'string');
+      // A previous tab/session may have vanished before confirmation. Never silently commit it.
+      for (const c of candidates) delete c.approved;
+      if (Object.prototype.hasOwnProperty.call(data,'voiceQueue')) legacyQueue=data.voiceQueue;
+      if (Array.isArray(data.voiceQueue)) {
+        for (const q of legacyQueue) if (q && typeof q.text === 'string' && q.text.trim()) candidateIssues.push({text:q.text,original:q.text,reason:'이전 버전에 이미 저장된 음성입니다. 이 내용은 사용자가 삭제하기 전까지 기존 저장소에 남아 있습니다.',volatile:true,proposed:q.proposed || q.text,legacyRef:q});
+      }
+    } catch (_) { storageSafe=false; message('저장된 주문을 불러오지 못했어요. 기존 데이터는 덮어쓰지 않았습니다.'); }
+  }
+  function node(tag, className, text) { const n = document.createElement(tag); if (className) n.className = className; if (text !== undefined) n.textContent = text; return n; }
+  function render() {
+    el.results.replaceChildren();
+    el.empty.hidden = orders.length > 0;
+    el['total-count'].textContent = String(orders.reduce((n,o) => n + o.quantity, 0));
+    el['unresolved-list'].replaceChildren(); el.unresolved.hidden = !pending.length; const copyNotice=$('copy-exclusion');if(copyNotice){copyNotice.hidden=!pending.length;copyNotice.textContent=pending.length?'확인 필요 '+pending.length+'건은 주문 복사에서 제외됩니다.':'';}
+    for (const item of pending) el['unresolved-list'].append(node('li','',`${item.text || '(내용 없음)'}${item.reason ? `: ${item.reason}` : ''}${item.original && item.original !== item.text ? ` (원문: ${item.original})` : ''}`));
+    const groups = new Map();
+    for (const o of orders) { if (!groups.has(o.menu)) groups.set(o.menu, []); groups.get(o.menu).push(o); }
+    for (const [menu, list] of groups) {
+      const group = node('div','menu-group'); const heading = node('div','menu-heading');
+      heading.append(node('div','',menu), node('span','',`${list.reduce((n,o) => n + o.quantity, 0)}잔`)); group.append(heading);
+      for (const o of list) {
+        const row = node('div','order'); const info = node('div','order-info');
+        info.append(node('div','person',o.person.trim() || '이름 미지정'));
+        if (typeof o.personWarning === 'string' && o.personWarning.trim()) info.append(node('div','person-warning',o.personWarning));
+        info.append(node('div','original',`원문: ${o.original}`));
+        const controls = node('div','controls');
+        const minus = node('button','','−'); minus.type = 'button'; minus.setAttribute('aria-label',`${menu} ${o.person || '이름 미지정'} 수량 줄이기`); minus.disabled = o.quantity <= 1; minus.addEventListener('click', () => change(o.id,-1));
+        const plus = node('button','','+'); plus.type = 'button'; plus.setAttribute('aria-label',`${menu} ${o.person || '이름 미지정'} 수량 늘리기`); plus.disabled = o.quantity >= 9999; plus.addEventListener('click', () => change(o.id,1));
+        const remove = node('button','remove','삭제'); remove.type = 'button'; remove.setAttribute('aria-label',`${menu} ${o.person || '이름 미지정'} 주문 삭제`); remove.addEventListener('click', () => removeOrder(o.id));
+        controls.append(minus,node('span','qty',String(o.quantity)),plus,remove); row.append(info,controls); group.append(row);
+      }
+      el.results.append(group);
+    }
+    renderCandidates();
+    el.undo.disabled = !batches.length; el.copy.disabled = !orders.length; el.clear.disabled = !orders.length && !pending.length;
+  }
+  function change(id,delta) { const o=orders.find(x=>x.id===id); if (!o || o.quantity+delta<1 || o.quantity+delta>9999) return; o.quantity+=delta; save(); render(); }
+  function removeOrder(id) { orders=orders.filter(o=>o.id!==id); save(); render(); }
+  function parseAndAdd(text, voice=false, voiceKey=null, reviewWarning="", reviewMeta=null) {
+    text = String(text || '').trim();
+    if (!text) { message('먼저 주문 내용을 말하거나 입력해 주세요.'); return false; }
+    if (!globalThis.CoffeeVoiceParser || typeof globalThis.CoffeeVoiceParser.parseTranscript !== 'function') { message('주문 분석기를 불러오지 못했어요. 원문은 남아 있어요.'); return false; }
+    let result;
+    try { result=globalThis.CoffeeVoiceParser.parseTranscript(text); } catch (_) { message('분석하지 못했어요. 원문을 확인해 주세요.'); return false; }
+    return commitResult(result, text, voice, voiceKey, reviewWarning, reviewMeta);
+  }
+  // Gemini 결과와 규칙 분석 결과가 같은 검증·후보 생성 경로를 지나게 한다.
+  function commitResult(result, text, voice=false, voiceKey=null, reviewWarning="", reviewMeta=null) {
+    text = String(text || '').trim();
+    if (!result || !Array.isArray(result.orders) || !Array.isArray(result.unresolved)) { message('분석 결과가 올바르지 않아 추가하지 않았어요.'); return false; }
+    const issues=result.unresolved.map(u=>({text:typeof u?.text==='string'?u.text:text,reason:typeof u?.reason==='string'?u.reason:'확인이 필요합니다',original:text,volatile:true,manual:!voice,voiceKey}));
+    const made=[];
+    for (const item of result.orders) {
+      if (!item || typeof item.menu!=='string' || !item.menu.trim() || !Number.isSafeInteger(item.quantity) || item.quantity<1 || item.quantity>9999 || (item.person!=null && typeof item.person!=='string') || (item.personWarning!=null && typeof item.personWarning!=='string')) { issues.push({text,reason:'주문 정보를 확실하게 확인할 수 없습니다',original:text,volatile:true,manual:!voice,voiceKey}); continue; }
+      const id=Date.now().toString(36)+'-'+(++sequence).toString(36)+'-'+Math.random().toString(36).slice(2,10);
+      const orderText=(typeof item.original==='string' && item.original.trim()) ? item.original.trim() : text;
+      const candidate={id,menu:item.menu.trim(),quantity:item.quantity,person:item.person?.trim()||'',personWarning:item.personWarning||'',original:orderText};
+      const warning=String(item.reviewWarning||reviewWarning||'').trim();
+      if(warning) candidate.reviewWarning=warning;
+      if(voice) Object.assign(candidate,{volatile:true,voiceKey},reviewMeta||{});
+      made.push(candidate);
+    }
+    if (!made.length && !issues.length) issues.push({text,reason:'취소되었거나 추가할 주문이 없습니다',original:text,volatile:true,manual:!voice,voiceKey});
+    candidates.push(...made); candidateIssues.push(...issues); render();
+    const saved=save();
+    if (saved) message(made.length ? '후보 '+made.length+'건을 만들었어요. 확인을 눌러야 합계에 추가됩니다.' : '추가할 후보가 없어요. 아래 확인 필요 내용을 살펴봐 주세요.');
+    else warnUnsavedCandidates();
+    return saved;
+  }
+  function renderCandidates() {
+    el['candidate-section'].hidden=!candidates.some(c=>!c.approved)&&!candidateIssues.length;
+    el.candidates.replaceChildren();
+    for (const c of candidates.filter(c=>!c.approved)) {
+      const card=node('div','candidate');
+      const label=node('label','', '메뉴 수정'); const input=node('input'); input.type='text'; input.value=c.menu; input.maxLength=100; input.setAttribute('aria-label','메뉴 수정');
+      input.addEventListener('input',()=>{c.menu=input.value;if(c.extractionNote)c.duplicateRisk=true;save();}); label.append(input); card.append(label);
+      const nameLabel=node('label','','이름 (선택)'); const nameInput=node('input'); nameInput.type='text'; nameInput.value=c.person||''; nameInput.maxLength=20; nameInput.placeholder='이름 미지정'; nameInput.setAttribute('aria-label','이름 수정');
+      // Gemini가 이름을 잘못 들었을 때 후보 단계에서 바로 고칠 수 있게 한다.
+      nameInput.addEventListener('input',()=>{c.person=nameInput.value;if(c.extractionNote)c.duplicateRisk=true;save();}); nameLabel.append(nameInput); card.append(nameLabel);
+      if(c.personWarning) card.append(node('div','person-warning',c.personWarning));
+      if(c.reviewWarning) card.append(node('div','person-warning',c.reviewWarning));
+      if(c.sourceFull) card.append(node('div','original','인식 전체 원문: '+c.sourceFull+'\n'+(c.extractionNote||'')));
+      card.append(node('div','original','원문: '+c.original));
+      const controls=node('div','controls'); const minus=node('button','','−'); minus.type='button'; minus.setAttribute('aria-label',c.menu+' 후보 수량 줄이기'); minus.disabled=c.quantity<=1;
+      const plus=node('button','','+'); plus.type='button'; plus.setAttribute('aria-label',c.menu+' 후보 수량 늘리기'); plus.disabled=c.quantity>=9999;
+      minus.addEventListener('click',()=>{if(c.quantity>1){c.quantity--;if(c.extractionNote)c.duplicateRisk=true;save();render();}}); plus.addEventListener('click',()=>{if(c.quantity<9999){c.quantity++;if(c.extractionNote)c.duplicateRisk=true;save();render();}});
+      const remove=node('button','remove','후보 삭제'); remove.type='button'; remove.addEventListener('click',()=>{candidates=candidates.filter(x=>x.id!==c.id);save();render();});
+      controls.append(minus,node('span','qty',String(c.quantity)),plus,remove); card.append(controls); el.candidates.append(card);
+    }
+    el['candidate-issues'].replaceChildren(); el['candidate-issues'].hidden=!candidateIssues.length;
+    if(candidateIssues.length) {
+      el['candidate-issues'].append(node('strong','','합산하지 않는 확인 필요 내용'));
+      for(const issue of candidateIssues){
+        const row=node('div','candidate-issue'); row.append(node('div','',issue.text+': '+issue.reason+(issue.original && issue.original!==issue.text ? '\n원문: '+issue.original : '')));
+        if(issue.volatile){
+          row.append(node('div','original',issue.legacyRef?'이전 버전 저장 데이터입니다. 이 내용 삭제 버튼을 눌러야 저장소에서도 삭제됩니다. 주문표에 복사되지 않습니다.':issue.manual?'직접 입력한 내용입니다. 확인 필요 내용 보관을 눌러야 저장되며, 주문 복사에는 포함되지 않습니다.':'이 내용은 화면 메모리에만 있으며 새로고침하면 사라집니다. 주문표에 복사되지 않습니다.'));
+          const edit=node('input');edit.type='text';edit.value=issue.proposed || issue.original || issue.text;edit.setAttribute('aria-label','확인할 문장 수정');edit.addEventListener('input',()=>{issue.proposed=edit.value;});row.append(edit);const make=node('button','outline','이 문장으로 새 후보 만들기');make.type='button';make.addEventListener('click',()=>{const text=edit.value.trim();if(!text){message('먼저 확인할 문장을 입력해 주세요.');return;}issue.proposed=text;candidateIssues=candidateIssues.filter(x=>x!==issue);const before=candidates.length+candidateIssues.length;parseAndAdd(text,!issue.manual,issue.voiceKey,issue.extracted?'이전 확정 주문을 제외한 나머지를 제안했어요. 전체 원문과 합계를 직접 비교하세요.':'중복 주문일 수 있어요. 기존 합계와 비교하고 새 주문이 맞는지 다시 확인하세요.',{sourceFull:issue.fullText||'',extractionNote:issue.extractionNote||'',sourcePreviousEntry:issue.previousEntry||null,sourceEntry:issue.sourceEntry||null,duplicateRisk:!!issue.duplicateRisk || (!!issue.extracted && text!==issue.suggested)});if(candidates.length+candidateIssues.length===before){candidateIssues.push(issue);render();message('분석하지 못했어요. 수정한 원문은 그대로 남아 있어요.');}});row.append(make);
+          const del=node('button','quiet','이 내용 삭제');del.type='button';del.addEventListener('click',()=>{if(issue.legacyRef){const old=legacyQueue;legacyQueue=legacyQueue.filter(q=>q!==issue.legacyRef);if(!save()){legacyQueue=old;message('저장하지 못해 이전 음성을 삭제하지 않았어요.');return;}}candidateIssues=candidateIssues.filter(x=>x!==issue);const part=session?.parts.get(issue.voiceKey);if(part){part.text='';part.history=[];part.deleted=true;}render();flushQueue(session);});row.append(del);
+        }
+        el['candidate-issues'].append(row);
+      }
+    }
+    el['confirm-candidates'].disabled=!candidates.some(c=>!c.approved) && !candidateIssues.some(i=>!i.volatile||i.manual); el['confirm-candidates'].textContent=candidates.some(c=>!c.approved) ? (candidateIssues.some(i=>i.manual)?'후보 추가 및 직접 입력 내용 보관':'확인하고 합계에 추가') : '확인 필요 내용 보관';
+  }
+  function confirmCandidates() {
+    const visible=candidates.filter(c=>!c.approved);
+    if(!visible.length && !candidateIssues.some(i=>!i.volatile||i.manual)) return;
+    if(visible.some(c=>!c.menu.trim() || !Number.isSafeInteger(c.quantity) || c.quantity<1 || c.quantity>9999)) {message('모든 후보의 메뉴와 수량을 확인해 주세요.');return;}
+    for(const c of visible)if(c.extractionNote && !partStillConfirmed(c.sourcePreviousEntry))c.duplicateRisk=true;
+    if(visible.some(c=>c.duplicateRisk) && !confirm('기존 주문과 같은 내용이 다시 추가될 수 있습니다. 원문과 합계를 확인했고 별도 주문이 맞나요?')) return;
+    const prior={orders,batches,pending,candidates,candidateIssues};
+    const added=visible.map(c=>{const x={...c,menu:c.menu.trim()};delete x.approved;delete x.voiceKey;delete x.volatile;delete x.reviewWarning;delete x.sourceFull;delete x.extractionNote;delete x.sourcePreviousEntry;delete x.sourceEntry;delete x.duplicateRisk;return x;});
+    orders=[...orders,...added]; batches=added.length ? [...batches,added.map(c=>c.id)].slice(-100) : batches;
+    pending=[...pending,...candidateIssues.filter(i=>!i.volatile||i.manual).map(i=>{const x={...i};delete x.volatile;delete x.manual;delete x.voiceKey;delete x.proposed;return x;})]; candidates=candidates.filter(c=>c.approved); candidateIssues=candidateIssues.filter(i=>i.volatile&&!i.manual);
+    if(!save()) {({orders,batches,pending,candidates,candidateIssues}=prior);render();message('저장하지 못해 합계에 추가하지 않았어요. 후보는 남아 있어요.');return;}
+    for(const c of visible){const part=(session && session.parts.get(c.voiceKey)) || c.sourceEntry;if(part){part.confirmed=true;(part.confirmedOrders ||= []).push({id:c.id,menu:c.menu.trim(),quantity:c.quantity,person:c.person});}} 
+    render();message(added.length ? added.length+'건을 합계에 추가했어요.' : '확인 필요 내용을 보관했어요.');
+    flushQueue(session);
+  }
+  function cancelCandidates() {
+    if(!candidates.some(c=>!c.approved)&&!candidateIssues.length)return;
+    if(candidateIssues.length && !confirm('확인 필요 원문도 함께 삭제됩니다. 정말 후보를 취소할까요?')) return;
+    const oldCandidates=candidates, oldIssues=candidateIssues; candidates=candidates.filter(c=>c.approved); candidateIssues=[];
+    if(!save()){candidates=oldCandidates;candidateIssues=oldIssues;render();message('저장하지 못해 후보 취소를 완료하지 않았어요. 후보와 원문은 그대로 남아 있어요.');return;}
+    render();message('후보를 취소했어요. 기존 합계는 그대로예요.'); flushQueue(session);
+  }
+  function undo() { if ((candidates.length || candidateIssues.length) && !confirm('확인 전 후보는 그대로 남고, 기존 합계의 최근 추가만 되돌립니다. 계속할까요?')) return; const batch=batches.pop(); if (!batch) return; const ids=new Set(batch); orders=orders.filter(o=>!ids.has(o.id)); if (save()) message('최근 추가한 주문을 되돌렸어요.'); render(); }
+  function formatOrders() { const groups=new Map(); for (const o of orders) { if(!groups.has(o.menu)) groups.set(o.menu,[]); groups.get(o.menu).push(o); } const text=[...groups].map(([menu,list]) => `${menu} ${list.reduce((n,o)=>n+o.quantity,0)}잔\n${list.map(o=>`  ${o.person || '이름 미지정'} ${o.quantity}잔${typeof o.personWarning === 'string' && o.personWarning.trim() ? `\n    ${o.personWarning}` : ''}`).join('\n')}`).join('\n\n'); return text; }
+  async function copy() { if ((candidates.length || candidateIssues.length) && !confirm('확인하지 않은 후보는 복사할 합계에 포함되지 않아요. 그래도 복사할까요?')) return; try { if (!navigator.clipboard || !navigator.clipboard.writeText) throw Error(); await navigator.clipboard.writeText(formatOrders()); message('주문을 복사했어요.'+(pending.length?' 확인 필요 '+pending.length+'건은 복사에서 제외됐어요.':'')); } catch (_) { message('자동 복사가 안 돼요. 아래 주문 내용을 길게 눌러 직접 복사해 주세요.'); } }
+  function ui(active, started=false) { el.listen.disabled=active; el['confirm-candidates'].disabled=!candidates.some(c=>!c.approved) && !candidateIssues.some(i=>!i.volatile||i.manual); el['voice-actions'].hidden=!active; const candidateStop=$('candidate-stop');if(candidateStop)candidateStop.hidden=!active; el.transcript.readOnly=active; el.add.disabled=active; el.status.textContent=active?(started?'마이크 연결됨':'연결 중이에요'):'준비됐어요'; }
+  // Only a terminal end commits provisional approvals. A changed result index is never silently reinterpreted.
+  function updateQueueStatus(){const target=$('voice-queue-status');if(target)target.textContent=voiceQueue.length?'다음 음성 '+voiceQueue.length+'건이 대기 중이에요. 현재 후보를 확인하거나 취소하면 순서대로 표시합니다.':'';}
+  function prefixRemainder(previous, full) {
+    if(!previous || !full || !full.startsWith(previous) || full.length<=previous.length)return '';
+    const tail=full.slice(previous.length);
+    if(!/^[\s,.;:!?、，。]/.test(tail))return '';
+    return tail.replace(/^[\s,.;:!?、，。]+/,'').trim();
+  }
+  function partStillConfirmed(part) {
+    return !!(part?.confirmed && part.confirmedOrders?.length && part.confirmedOrders.every(old=>orders.some(o=>o.id===old.id && o.menu===old.menu && o.quantity===old.quantity && o.person===old.person)));
+  }
+  function queueIssue(s, key, oldText, newText) {
+    candidates=candidates.filter(c=>c.voiceKey!==key);
+    candidateIssues=candidateIssues.filter(c=>c.voiceKey!==key);
+    voiceQueue=voiceQueue.filter(q=>q.key!==key);
+    const entry=s.parts.get(key); const history=entry?.history || [oldText]; if(newText && !history.includes(newText))history.push(newText); const original=history.filter(Boolean).join(' / ');
+    voiceQueue.push({key,text:original,issue:true,confirmed:!!entry?.confirmed,proposed:newText && !newText.startsWith('(결과') ? newText : '',fullText:newText,previousText:oldText,previousEntry:entry,sourceEntry:entry});
+    if(entry){entry.conflict=true;entry.history=history;}
+  }
+  function flushQueue(s) {
+    if((s && session!==s) || candidates.some(c=>!c.approved) || candidateIssues.length || !voiceQueue.length) return;
+    const q=voiceQueue.shift(); updateQueueStatus();
+    if(q.issue) {
+      const confirmed=partStillConfirmed(q.previousEntry);
+      const suffix=confirmed ? prefixRemainder(q.previousText,q.fullText) : '';
+      const extractionNote=suffix?'이미 합산된 정확한 접두어 "'+q.previousText+'"를 제외하고 나머지 "'+suffix+'"만 제안합니다. 인식이 누적됐는지는 확실하지 않으니 원문과 합계를 비교하세요.':'';
+      const reason=suffix ? extractionNote : (confirmed?'이미 확인한 음성과 ':'')+'중복 또는 새로운 주문인지 구분할 수 없어요. 기존 합계는 변경하지 않았으며 추가하려면 별도 재확인이 필요합니다.';
+      candidateIssues.push({text:q.text,original:q.text,reason,voiceKey:q.key,volatile:true,proposed:suffix||q.proposed||'',suggested:suffix||'',fullText:q.fullText||'',previousEntry:q.previousEntry||null,sourceEntry:q.sourceEntry||null,extracted:!!suffix,extractionNote,duplicateRisk:!suffix});
+      render(); if(!save()) warnUnsavedCandidates(); reviewCandidates(); return;
+    }
+    const before=candidates.length, issuesBefore=candidateIssues.length;
+    parseAndAdd(q.text,true,q.key);
+    for(const c of candidates.slice(before)){c.voiceKey=q.key;c.sourceEntry=q.sourceEntry||null;}
+    for(const issue of candidateIssues.slice(issuesBefore)) issue.voiceKey=q.key;
+    if(!save()) {if(!el.transcript.value.includes(q.text))el.transcript.value=[el.transcript.value.trim(),q.text].filter(Boolean).join(' / ');stagedText=el.transcript.value.trim();warnUnsavedCandidates();}
+    if(candidates.length>before || candidateIssues.length>issuesBefore) reviewCandidates();
+    else {candidateIssues.push({text:q.text,original:q.text,reason:'자동 분석하지 못했어요. 직접 확인해 주세요.',volatile:true});render();save();reviewCandidates();}
+  }
+  function clearWatchdog(s) { if(s.timer!==null){clearTimeout(s.timer);s.timer=null;} }
+  function release(s) {if(session!==s)return false;clearWatchdog(s);session=null;ui(false); if(s.interim){el.transcript.value=[el.transcript.value.trim(),s.interim].filter(Boolean).join('\n');}el.interim.textContent='';return true;}
+  function retire(s) {retiring=s;s.retireTimer=setTimeout(()=>{if(retiring!==s)return;retiring=null;if(s.waitingRetry)showRetry('이전 연결 종료 확인이 지연돼요. 다시 말하기를 누르거나 직접 입력해 주세요.',true);},2000);try{s.recognition.abort();}catch(_){}}
+  function finishRetiring(s){if(retiring!==s)return;clearTimeout(s.retireTimer);retiring=null;if(s.waitingRetry)showRetry('이전 연결이 정리됐어요. 다시 말하기를 눌러 주세요.',true);}
+  function demote(s) {for(const c of candidates) if(c.approved) delete c.approved; updateQueueStatus(); if(!save())warnUnsavedCandidates();render();flushQueue(null);}
+  function failSession(s,text){if(session!==s||s.ended)return;s.ended=true;release(s);demote(s); const originals=[...new Set(candidates.filter(c=>!c.approved && c.voiceKey && c.original).map(c=>c.original))]; if(originals.length){for(const raw of originals)if(!el.transcript.value.includes(raw))el.transcript.value=[el.transcript.value.trim(),raw].filter(Boolean).join(' / ');stagedText=el.transcript.value.trim();} retire(s);failListening(text+' 기존 합계는 유지됩니다. 원문과 후보를 확인해 주세요.');}
+  function armWatchdog(s){if(session!==s||s.ended||!s.started)return;clearWatchdog(s);s.timer=setTimeout(()=>failSession(s,'25초 동안 음성 인식 응답이 없어 연결을 종료했어요.'),25000);}
+  function commitApproved(s) {
+    const approved=candidates.filter(c=>c.approved), old={orders,batches,candidates};
+    const added=approved.map(c=>{const x={...c,menu:c.menu.trim()};delete x.approved;delete x.voiceKey;return x;});
+    orders=[...orders,...added]; if(added.length)batches=[...batches,added.map(c=>c.id)].slice(-100);
+    candidates=candidates.filter(c=>!c.approved);
+    if(!save()){({orders,batches,candidates}=old);for(const c of candidates)delete c.approved;save();warnUnsavedCandidates();return false;}
+    return true;
+  }
+  // ── 브라우저 녹음(MediaRecorder) → Gemini 오디오 분석 ─────────────────
+  const MAX_RECORD_MS = 60000, MIN_AUDIO_BYTES = 1200;
+  const Gemini = globalThis.CoffeeVoiceGemini || null;
+  let recorder = null, analyzing = null;
+  function recognitionSupported(){ return !!(globalThis.SpeechRecognition || globalThis.webkitSpeechRecognition); }
+  function recorderSupported(){ return !!(Gemini && navigator.mediaDevices && typeof navigator.mediaDevices.getUserMedia === 'function' && typeof globalThis.MediaRecorder === 'function' && globalThis.isSecureContext && globalThis.top === globalThis.self); }
+  function apiEndpoint(){ try { const override=new URLSearchParams((globalThis.location && globalThis.location.search) || '').get('api'); if(override) return override; } catch(_){} return Gemini ? Gemini.apiUrl(globalThis.location) : '/api/voice-order'; }
+  function appendTranscript(value){ const text=String(value||'').trim(); if(!text) return; const current=el.transcript.value.trim(); if(!current){ el.transcript.value=text; stagedText=null; return; } if(current.includes(text)) return; el.transcript.value=current+'\n'+text; stagedText=null; }
+  const listenLabel={idle:'<span aria-hidden="true">●</span> 음성으로 주문 듣기', recording:'<span aria-hidden="true">■</span> 녹음 중 · 눌러서 마치기', uploading:'<span aria-hidden="true">…</span> 주문을 정리하고 있어요'};
+  function setMicUi(state){
+    const busy=state!=='idle';
+    el.listen.disabled=state==='preparing'||state==='uploading';
+    if(listenLabel[state]) el.listen.innerHTML=listenLabel[state];
+    el.status.textContent=state==='recording'?'듣고 있어요 · 말씀하세요':state==='preparing'?'마이크 여는 중':state==='uploading'?'분석 중':'준비됐어요';
+    el['voice-actions'].hidden=!(state==='recording'||state==='preparing');
+    if(el.stop) el.stop.textContent=state==='recording'?'녹음 마치기':'마이크 끄기';
+    el.transcript.readOnly=busy||!!session;
+    el.add.disabled=busy||!!session;
+  }
+  function stopStream(stream){ try { stream.getTracks().forEach(track=>track.stop()); } catch(_){} }
+  function cleanupRecorder(state){ clearTimeout(state.timer); if(recorder===state) recorder=null; if(state.stream) stopStream(state.stream); }
+  async function startListening(){
+    if(recorder){ stopListening(); return; }
+    if(session){ stop(); return; }
+    if(analyzing){ message('앞선 주문을 아직 정리하고 있어요. 잠시만 기다려 주세요.'); return; }
+    el['retry-panel'].hidden=true;
+    if(!recorderSupported()){ if(recognitionSupported()){ start(); } else { failListening('이 브라우저에서는 녹음을 쓸 수 없어요. 입력란에 직접 입력해 주세요.'); } return; }
+    setMicUi('preparing');
+    message('마이크를 준비하고 있어요. 권한 요청이 나타나면 허용해 주세요.');
+    let stream=null;
+    try { stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}}); }
+    catch(error){
+      const name=error && error.name;
+      if(name==='NotAllowedError'||name==='SecurityError'){ setMicUi('idle'); failListening('마이크 권한이 거부됐어요. 브라우저·기기 설정에서 마이크를 허용한 뒤 다시 시도해 주세요.'); return; }
+      let retried=false;
+      if(name==='NotFoundError'||name==='DevicesNotFoundError'||name==='OverconstrainedError'){ try { stream=await navigator.mediaDevices.getUserMedia({audio:true}); retried=!!stream; } catch(_){ retried=false; } }
+      if(!retried){ setMicUi('idle'); if(recognitionSupported()){ message('녹음 장치를 열지 못해 브라우저 음성 인식으로 이어갈게요.'); start(); } else { failListening('마이크를 열지 못했어요. 기기 설정을 확인하거나 직접 입력해 주세요.'); } return; }
+    }
+    const mime=Gemini.pickRecorderMime(type=>typeof MediaRecorder.isTypeSupported==='function' && MediaRecorder.isTypeSupported(type));
+    let media=null;
+    try { media=mime?new MediaRecorder(stream,{mimeType:mime}):new MediaRecorder(stream); }
+    catch(_){ try { media=new MediaRecorder(stream); } catch(__){ stopStream(stream); setMicUi('idle'); if(recognitionSupported()){ start(); } else { failListening('녹음을 시작하지 못했어요. 직접 입력해 주세요.'); } return; } }
+    const state={stream,media,chunks:[],mime:(media.mimeType||mime||'audio/webm'),timer:null,ready:false,stopping:false,cancelled:false,done:false};
+    recorder=state;
+    const readyNotice=()=>{ if(recorder!==state||state.stopping||state.cancelled) return; setMicUi('recording'); message('듣고 있어요 · 말씀하세요.'); };
+    media.ondataavailable=event=>{ if(event.data && event.data.size) state.chunks.push(event.data); };
+    media.onerror=()=>{ if(recorder!==state) return; state.cancelled=true; cleanupRecorder(state); setMicUi('idle'); failListening('녹음 중 문제가 발생했어요. 다시 시도해 주세요.',{recognition:true}); };
+    media.onstop=()=>{ finishRecording(state); };
+    media.onstart=()=>{ state.ready=true; setTimeout(readyNotice,300); };
+    try { media.start(250); }
+    catch(_){ cleanupRecorder(state); setMicUi('idle'); if(recognitionSupported()){ start(); } else { failListening('녹음을 시작하지 못했어요. 직접 입력해 주세요.'); } return; }
+    state.timer=setTimeout(()=>{ if(recorder===state){ message('60초가 지나 녹음을 마쳤어요. 주문을 정리할게요.'); stopListening(); } },MAX_RECORD_MS);
+    setTimeout(()=>{ if(recorder===state && !state.ready && !state.stopping && !state.cancelled){ state.ready=true; readyNotice(); } },1200);
+  }
+  function stopListening(){
+    const state=recorder;
+    if(!state||state.stopping) return;
+    state.stopping=true;
+    clearTimeout(state.timer);
+    setMicUi('uploading');
+    message('녹음을 마쳤어요. Gemini가 주문을 나누고 있어요...');
+    try { if(state.media && state.media.state!=='inactive') state.media.stop(); else finishRecording(state); }
+    catch(_){ finishRecording(state); }
+  }
+  async function finishRecording(state){
+    if(state.done||state.cancelled) return;
+    state.done=true;
+    if(recorder===state) recorder=null;
+    clearTimeout(state.timer);
+    if(state.stream) stopStream(state.stream);
+    const chunks=state.chunks; state.chunks=[];
+    const type=(state.media && state.media.mimeType) || state.mime || 'audio/webm';
+    const blob=new Blob(chunks,{type});
+    if(!chunks.length||blob.size<MIN_AUDIO_BYTES){ setMicUi('idle'); failListening('녹음된 소리가 너무 짧아요. 버튼을 누르고 “듣고 있어요” 안내가 나온 뒤에 말씀해 주세요.',{recognition:true}); return; }
+    setMicUi('uploading');
+    message('녹음한 음성을 Gemini로 보내 주문을 나누고 있어요...');
+    analyzing={kind:'audio'};
+    try {
+      if(!Gemini) throw new Error('분석 도우미를 불러오지 못했어요.');
+      const audioBase64=await Gemini.blobToBase64(blob);
+      const data=await Gemini.requestVoiceOrder({audioBase64,mimeType:String(type).split(';')[0]||'audio/webm'},{url:apiEndpoint(),location:globalThis.location});
+      handleAnalysis(data,'audio');
+    } catch(error){
+      setMicUi('idle');
+      const detail=Gemini?Gemini.describeError(error):'분석 도우미를 불러오지 못했어요.';
+      failListening('음성 분석에 실패했어요. '+detail+' 다시 말하거나 직접 입력해 주세요.',{recognition:true});
+    } finally { analyzing=null; }
+  }
+  function handleAnalysis(data, mode, sourceText){
+    const result=Gemini?Gemini.toParserResult(data,globalThis.CoffeeVoiceParser):{orders:[],unresolved:[]};
+    const transcript=typeof data?.transcript==='string'?data.transcript.trim():'';
+    if(mode==='audio'&&transcript) appendTranscript(transcript);
+    setMicUi('idle');
+    const text=(sourceText||transcript||'(음성)').trim();
+    if(!result.orders.length&&!result.unresolved.length){
+      message(transcript?'말씀은 들었는데 주문을 찾지 못했어요. “아아 두 잔”처럼 메뉴와 잔수를 말해 주세요.':'녹음에서 주문을 찾지 못했어요. 다시 말하거나 직접 입력해 주세요.');
+      showRetry('주문을 찾지 못했어요. 다시 말하기를 눌러 주세요.',true,mode==='audio');
+      return false;
+    }
+    const saved=commitResult(result,text,mode==='audio',null,'');
+    if(saved!==false) reviewCandidates();
+    return saved;
+  }
+  async function analyzeTranscript(){
+    const text=el.transcript.value.trim();
+    if(!text){ message('먼저 주문 내용을 말하거나 입력해 주세요.'); return; }
+    if(text===stagedText){ message('같은 입력은 이미 후보로 만들었어요. 다시 추가하려면 내용을 수정하거나 다시 입력해 주세요.'); return; }
+    if(analyzing){ message('앞선 주문을 아직 정리하고 있어요. 잠시만 기다려 주세요.'); return; }
+    const before=candidates.length+candidateIssues.length;
+    let handled=false, geminiFailed=false;
+    analyzing={kind:'text'};
+    el.add.disabled=true;
+    if(Gemini){
+      try {
+        const data=await Gemini.requestVoiceOrder({text},{url:apiEndpoint(),location:globalThis.location});
+        const result=Gemini.toParserResult(data,globalThis.CoffeeVoiceParser);
+        if(result.orders.length||result.unresolved.length){ commitResult(result,text,false,null,''); handled=true; }
+      } catch(_){ geminiFailed=true; }
+    }
+    analyzing=null;
+    if(!handled){ const ok=parseAndAdd(text,false,null); if(ok!==false&&geminiFailed) message('Gemini에 연결하지 못해 기기 안의 규칙 분석으로 후보를 만들었어요. 결과를 확인해 주세요.'); }
+    el.add.disabled=!!session;
+    if(candidates.length+candidateIssues.length>before){ stagedText=text; reviewCandidates(); }
+  }
+  function start() {
+    if(session)return;
+    if(retiring){retiring.waitingRetry=true;failListening('이전 음성 연결을 정리하고 있어요. 잠시 후 다시 말하기를 눌러 주세요.');return;}
+    const Constructor=globalThis.SpeechRecognition || globalThis.webkitSpeechRecognition;
+    if(!Constructor){failListening('이 브라우저는 앱의 음성 인식을 지원하지 않아요. 키보드 마이크나 직접 입력을 이용해 주세요.');return;}
+    if(!globalThis.isSecureContext || globalThis.top!==globalThis.self){failListening('마이크 사용을 위해 최상위 HTTPS 페이지에서 열어 주세요.');return;}
+    let recognition;try{recognition=new Constructor();}catch(_){failListening('음성 인식을 준비하지 못했어요. 다시 말하기를 누르거나 직접 입력해 주세요.');return;}
+    const s={recognition,parts:new Map(),ended:false,started:false,stopping:false,timer:null,id:Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)};
+    session=s;ui(true);message('음성 인식을 연결하고 있어요. 마이크 권한 요청이 나타나면 허용해 주세요.');showRetry('연결 중이에요.');
+    recognition.lang='ko-KR';recognition.interimResults=true;recognition.continuous=true;
+    recognition.onstart=()=>{if(session!==s||s.ended||s.started)return;s.started=true;ui(true,true);message('마이크 연결됨. 한 주문씩 말씀해 주세요. 소리 감지나 인식 결과가 없으면 다시 말하기를 이용해 주세요.');showRetry('마이크가 연결됐어요. 후보를 확인하는 중에도 켜져 있습니다.');armWatchdog(s);};
+    recognition.onsoundstart=()=>{if(session!==s||s.ended)return;el.status.textContent='소리 감지됨';armWatchdog(s);}; recognition.onspeechstart=()=>{if(session!==s||s.ended)return;el.status.textContent='말소리 인식 중';armWatchdog(s);};recognition.onspeechend=()=>{if(session!==s||s.ended)return;el.status.textContent='마이크 연결됨';armWatchdog(s);};
+    recognition.onresult=e=>{
+      if(session!==s||s.ended)return;
+      if(!s.started)recognition.onstart();
+      el.status.textContent='인식 결과 수신됨';
+      let interim=[];
+      // Inspect the entire result list: some implementations report an inaccurate resultIndex.
+      for(let i=0;i<e.results.length;i++){
+        const r=e.results[i], text=String(r?.[0]?.transcript||'').trim(), key=s.id+':'+i, prior=s.parts.get(key);
+        if(prior?.deleted)continue;
+        if(!r?.isFinal){if(text)interim.push(text);if(prior){queueIssue(s,key,prior.text,text);prior.text=text;prior.conflict=true;}continue;}
+        if(!text){if(prior&&!prior.conflict)queueIssue(s,key,prior.text,'(결과 내용 삭제됨)');continue;}
+        if(prior){if(prior.text!==text){queueIssue(s,key,prior.text,text);prior.text=text;prior.conflict=true;}continue;}
+        const entry={text,conflict:false};s.parts.set(key,entry);
+        let overlap=false;
+        for(const [otherKey,other] of s.parts){if(otherKey===key || other.conflict)continue; const x=other.text.replace(/\s+/g,''),y=text.replace(/\s+/g,'');if(x&&y&&(x.startsWith(y)||y.startsWith(x))){voiceQueue.push({key,text:other.text+' / '+text,issue:true,confirmed:!!other.confirmed,proposed:text,fullText:text,previousText:other.text,previousEntry:other,sourceEntry:entry});overlap=true;break;}}
+        if(overlap){entry.conflict=true;} else voiceQueue.push({key,text,sourceEntry:entry});
+      }
+      for(const [key,prior] of s.parts){const i=Number(key.slice(key.lastIndexOf(':')+1)); if(i>=e.results.length&&!prior.conflict&&!prior.deleted)queueIssue(s,key,prior.text,'(결과 목록에서 삭제됨)');}
+      s.interim=interim.join(' ');el.interim.textContent=s.interim?'인식 중: '+s.interim:'';
+      updateQueueStatus();
+      if(!candidates.some(c=>!c.approved) && !candidateIssues.length) flushQueue(s); else if(voiceQueue.some(q=>q.issue)) {render();} armWatchdog(s);
+    };
+    recognition.onerror=e=>{const reasons={'not-allowed':'마이크 권한이 거부됐어요. 브라우저와 기기 권한을 확인해 주세요.','service-not-allowed':'음성 인식 서비스 사용이 허용되지 않았어요.','audio-capture':'마이크를 사용할 수 없어요.','network':'음성 인식 네트워크 연결에 문제가 있어요.','no-speech':'말소리를 듣지 못했어요.','aborted':'음성 인식이 중단됐어요.'};failSession(s,reasons[e.error]||'음성 인식 중 문제가 발생했어요.');};
+    recognition.onend=()=>{
+      finishRetiring(s);if(session!==s||s.ended)return;s.ended=true;release(s);
+      // Queue must remain reviewable on normal or unexpected termination.
+      updateQueueStatus();
+      const ok=commitApproved(s);render();flushQueue(null);
+      if(s.stopping) {message(ok?'음성 인식이 종료됐어요. 기존 합계는 유지됩니다.':'저장하지 못했어요. 후보를 다시 확인해 주세요.'); showRetry('음성 인식이 종료됐어요. 다시 말하기를 눌러 시작할 수 있어요.',true);}
+      else failListening('브라우저가 음성 인식을 종료했어요. 더 이상 듣고 있지 않아요. 다시 말하기를 눌러 주세요.'+(ok?' 기존 합계는 유지됩니다.':' 저장하지 못한 후보를 확인해 주세요.'));
+    };
+    s.timer=setTimeout(()=>{if(session===s&&!s.started)failSession(s,'음성 인식 시작 응답이 없어 연결을 종료했어요.');},10000);
+    try{recognition.start();}catch(_){s.ended=true;release(s);demote(s);failListening('음성 인식을 시작하지 못했어요. 다시 말하기를 누르거나 직접 입력해 주세요.');}
+  }
+  function stop(){if(!session||session.ended||session.stopping)return;const s=session;s.stopping=true;try{message('마이크를 종료하고 있어요.');s.recognition.stop();}catch(_){recover();}}
+  function recover(){
+    const state=recorder;
+    if(state){
+      state.cancelled=true; state.stopping=true; cleanupRecorder(state);
+      try{ if(state.media && state.media.state!=='inactive') state.media.stop(); }catch(_){}
+      setMicUi('idle'); message('녹음을 취소했어요. 다시 말하기를 눌러 주세요.'); return;
+    }
+    const s=session;if(!s)return;failSession(s,'음성 연결을 초기화했어요.');
+  }
+  el['confirm-candidates'].addEventListener('click',()=>confirmCandidates(true)); el['cancel-candidates'].addEventListener('click',cancelCandidates);
+  el.listen.addEventListener('click',startListening); el['retry-listen'].addEventListener('click',startListening); if(el['retry-recognition']) el['retry-recognition'].addEventListener('click',()=>start()); const stopMic=()=>{ if(recorder) stopListening(); else stop(); }; el.stop.addEventListener('click',stopMic); const candidateStop=$('candidate-stop'); if(candidateStop)candidateStop.addEventListener('click',stopMic); el.recover.addEventListener('click',recover); el.transcript.addEventListener('input',()=>{stagedText=null;}); el.add.addEventListener('click',()=>{analyzeTranscript();}); el.undo.addEventListener('click',undo); el.copy.addEventListener('click',copy);
+  el['clear-pending'].addEventListener('click',()=>{ if (!pending.length || !confirm('확인 필요 항목을 모두 지울까요?')) return; pending=[]; if(save()) message('확인 필요 항목을 지웠어요.'); render(); });
+  el.clear.addEventListener('click',()=>{ if((!orders.length && !pending.length) || !confirm((candidates.length || candidateIssues.length ? '확인 전 후보는 그대로 남습니다. ' : '')+'기존 주문과 확인 필요 항목을 초기화할까요? 되돌릴 수 없습니다.')) return; orders=[]; batches=[]; pending=[]; if(save()) message('모든 주문을 초기화했어요.'); render(); });
+  if(document.addEventListener) document.addEventListener('visibilitychange',()=>{if(document.hidden&&session)failSession(session,'화면이 백그라운드로 전환되어 마이크 연결을 종료했어요.');});
+  load(); render(); ui(false);
+  window.CoffeeVoiceApp=Object.freeze({parseAndAdd, start, stop, recover, undo, getState:()=>({orders:orders.map(o=>({...o})),batches:batches.map(b=>[...b]),pending:pending.map(p=>({...p})),candidates:candidates.map(c=>({...c})),candidateIssues:candidateIssues.map(c=>({...c})),listening:!!session}),formatOrders,confirmCandidates,cancelCandidates});
+})();
+</script>
+</body></html>

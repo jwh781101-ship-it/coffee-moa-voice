@@ -4,6 +4,10 @@
     "api/voice-order.js": {
       "maxDuration": 30,
       "memory": 1024
+    },
+    "api/room.js": {
+      "maxDuration": 60,
+      "memory": 512
     }
   }
 }

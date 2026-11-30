@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-const HTML_PATH = path.join(__dirname, '..', '..', 'voice-order.html');
+const HTML_PATH = path.join(__dirname, '..', '..', 'voice-order-standalone.html');
 
 /** voice-order.html 안에 들어 있는 UMD 파서 모듈 소스를 그대로 꺼낸다. */
 function extractParserSource(html) {

@@ -1,0 +1,30 @@
+/* VOICE_ORDER_V1 */
+.voice-card{margin-bottom:18px}
+.voice-head{margin-bottom:8px}
+.voice-help{margin:0 0 10px;color:#706158;font-size:12px;line-height:1.65}
+.voice-actions{display:flex;flex-wrap:wrap;gap:8px}
+.voice-actions .btn{min-height:46px}
+.voice-rec[data-rec="on"]{background:#a33d34;border-color:#a33d34}
+.voice-status{margin:12px 0 0;padding:10px 12px;border-radius:12px;background:#f8f0e8;color:#6d4e3a;font-size:12px;line-height:1.65}
+.voice-status.live{display:flex;align-items:center;gap:8px;background:#fdeee9;color:#96382d;font-weight:700}
+.voice-dot{width:9px;height:9px;flex:none;border-radius:50%;background:#c2412f;animation:voicePulse 1s infinite}
+@keyframes voicePulse{50%{opacity:.25}}
+.voice-label{display:block;margin:14px 0 6px;font-size:12px;font-weight:700;color:#594336}
+.voice-label small{font-weight:500;color:#8a7a6d}
+.voice-text{width:100%;min-height:84px;font-size:14px}
+.voice-list{display:grid;gap:10px;margin-top:14px}
+.voice-row{position:relative;padding:12px;border:1px solid #e6d9cd;border-radius:14px;background:#fffdfa}
+.voice-row-head{display:flex;align-items:center;gap:8px}
+.voice-row-head .voice-name{max-width:180px;min-height:44px}
+.voice-badge{margin-left:auto;padding:3px 7px;border-radius:6px;background:#fff3d9;color:#8a5a12;font-size:10px;font-weight:800;white-space:nowrap}
+.voice-brand{width:100%;margin-top:8px;min-height:44px;padding:10px 12px;font-size:13px;font-weight:700}
+.voice-row-menu{display:flex;align-items:center;gap:6px;margin-top:8px}
+.voice-menu{flex:1 1 auto;min-width:0;min-height:44px;padding:10px 12px;font-size:14px;font-weight:700}
+.voice-step{flex:none}
+.voice-step button{width:38px;height:40px}
+.voice-step b{min-width:28px;text-align:center;font-size:13px}
+.voice-row-menu .textbtn{flex:none;padding:8px 5px;font-size:12px}
+.voice-brand-note{display:block;margin-top:8px;color:#8a5a12;font-size:11px;line-height:1.55}
+.voice-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;flex-wrap:wrap}
+.voice-foot .helper{margin:0}
+@media(max-width:680px){.voice-help{font-size:11px}.voice-row{padding:10px}.voice-row-head .voice-name{max-width:none;flex:1}.voice-foot .btn{width:100%}}
