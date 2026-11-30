@@ -20,6 +20,23 @@ const CORS_HEADERS = {
 
 const MAX_BODY_BYTES = 5000000;
 
+// 개인 AI 사용량 대시보드로 호출 결과를 비동기로 남긴다.
+// 응답을 기다리지 않고, 실패해도 주문 처리에는 아무 영향이 없다.
+const AI_USAGE_URL = process.env.AI_USAGE_INGEST_URL || 'https://ai-usage-dashboard-jwh781101-ship-its-projects.vercel.app/api/ingest';
+const AI_USAGE_TOKEN = process.env.AI_USAGE_INGEST_TOKEN || '4934e0d05faa032500edd6fb8d6fec0c77d3486d';
+function logAiUsage(entry) {
+  if (process.env.NODE_ENV !== 'production' && !process.env.AI_USAGE_INGEST_TOKEN) return;
+  try {
+    const pending = fetch(AI_USAGE_URL, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json', 'x-ingest-token': AI_USAGE_TOKEN},
+      body: JSON.stringify({app: 'coffee-moa', ...entry}),
+      signal: AbortSignal.timeout(2500),
+    });
+    if (pending && typeof pending.catch === 'function') pending.catch(() => {});
+  } catch (_) {}
+}
+
 function applyCors(res) {
   for (const [key, value] of Object.entries(CORS_HEADERS)) res.setHeader(key, value);
 }
@@ -139,6 +156,14 @@ async function handler(req, res) {
       transcript: result.transcript,
       items: result.items,
       unresolved: result.unresolved,
+    });
+    logAiUsage({
+      provider: 'gemini',
+      model: result.model,
+      kind: input.audioBase64 ? 'audio' : 'text',
+      input_tokens: (result.usage && result.usage.input) || 0,
+      output_tokens: (result.usage && result.usage.output) || 0,
+      meta: {items: (result.items || []).length},
     });
   } catch (error) {
     const status = Number.isInteger(error && error.status) ? error.status : 500;
