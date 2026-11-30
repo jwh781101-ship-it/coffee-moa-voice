@@ -27,4 +27,4 @@
 .voice-brand-note{display:block;margin-top:8px;color:#8a5a12;font-size:11px;line-height:1.55}
 .voice-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;flex-wrap:wrap}
 .voice-foot .helper{margin:0}
-@media(max-width:680px){.voice-help{font-size:11px}.voice-row{padding:10px}.voice-row-head .voice-name{max-width:none;flex:1}.voice-foot .btn{width:100%}}
+@media(max-width:680px){.voice-help{font-size:11px}.voice-row{padding:10px}.voice-row-head .voice-name{max-width:none;flex:1}.voice-foot .btn{width:100%}.voice-row-menu{flex-wrap:wrap}.voice-row-menu .voice-menu{flex:1 1 100%}.voice-row-menu .voice-step{margin-right:auto}.voice-row-menu .textbtn{margin-left:auto}}
