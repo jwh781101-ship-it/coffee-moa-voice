@@ -171,7 +171,11 @@ test('normalizeBrand가 브랜드 별칭을 커피모아 브랜드 id로 맞춘�
   assert.deepEqual(core.normalizeBrand('빽다방'), {id: 'paik', name: '빽다방'});
   assert.deepEqual(core.normalizeBrand('더벤티'), {id: 'theventi', name: '더벤티'});
   assert.deepEqual(core.normalizeBrand(''), {id: '', name: ''});
-  assert.deepEqual(core.normalizeBrand('파리바게뜨'), {id: '', name: '파리바게뜨'});
+  // 목록에 없는 브랜드는 버리지 않고 custom:이름 으로 유지한다.
+  assert.deepEqual(core.normalizeBrand('파리바게뜨'), {id: 'custom:파리바게뜨', name: '파리바게뜨'});
+  assert.equal(core.isCustomBrandId('custom:맨랩커피'), true);
+  assert.equal(core.isCustomBrandId('starbucks'), false);
+  assert.equal(core.customBrandName('custom:맨랩커피'), '맨랩커피');
 });
 
 test('프롬프트와 스키마에 브랜드 지침이 들어 있다', () => {
@@ -209,4 +213,26 @@ test('메뉴 이름 앞에 붙은 브랜드만 떼어 내고 메뉴는 그대로
   const mega = core.normalizeBrand('메가');
   assert.equal(core.stripBrandFromMenu('메가리카노', mega), '메가리카노');
   assert.equal(core.stripBrandFromMenu('메가 아메리카노', mega), '아메리카노');
+});
+
+test('목록에 없는 브랜드·메뉴도 custom 브랜드로 주문을 만든다', () => {
+  const result = core.normalizeResult({
+    transcript: '맨랩커피 딸기에이드 두 잔, 스타벅스 아아 하나',
+    items: [
+      {customerName: '', brandName: '맨랩커피', menuName: '딸기에이드', temperature: '', quantity: 2, rawText: '맨랩커피 딸기에이드 두 잔', confidence: 'low'},
+      {customerName: '', brandName: '스타벅스', menuName: '아아', temperature: '', quantity: 1, rawText: '스타벅스 아아 하나', confidence: 'high'},
+    ],
+  });
+  assert.deepEqual(result.items.map(item => [item.brandId, item.brandName, item.menuName, item.temperature, item.quantity]), [
+    ['custom:맨랩커피', '맨랩커피', '딸기에이드', '', 2],
+    ['starbucks', '스타벅스', '아메리카노', '아이스', 1],
+  ]);
+  assert.equal(result.unresolved.length, 0);
+});
+
+test('브랜드 이름이 메뉴 앞에 붙어도 커스텀 브랜드에서 떼어 낸다', () => {
+  const custom = core.normalizeBrand('맨랩커피');
+  assert.equal(custom.id, 'custom:맨랩커피');
+  assert.equal(core.stripBrandFromMenu('맨랩커피 딸기에이드', custom), '딸기에이드');
+  assert.equal(core.stripBrandFromMenu('딸기에이드', custom), '딸기에이드');
 });

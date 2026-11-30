@@ -26,17 +26,22 @@ function voiceMime() {
 }
 
 function voiceBrandIdOf(name) {
-  const text = String(name || '').replace(/\s+/g, '').toLowerCase();
+  const spoken = String(name || '').replace(/\s+/g, ' ').trim();
+  const text = spoken.replace(/\s+/g, '').toLowerCase();
   if (!text) return '';
   const brand = BRAND_CATALOG.find(b => String(b.name || '').replace(/\s+/g, '').toLowerCase() === text
     || String(b.id || '').toLowerCase() === text);
-  return brand ? brand.id : '';
+  // 15개 목록에 없는 카페도 버리지 않고 직접 입력 브랜드로 유지한다.
+  return brand ? brand.id : (spoken ? CUSTOM_BRAND_PREFIX + spoken.slice(0, 30) : '');
 }
 
 function voiceBrandOptions(selected) {
+  const custom = isCustomBrandId(selected);
   return '<option value="">브랜드 미지정</option>' + BRAND_CATALOG
     .map(b => '<option value="' + h(b.id) + '"' + (b.id === selected ? ' selected' : '') + '>' + h(b.name) + '</option>')
-    .join('');
+    .join('')
+    + (custom ? '<option value="' + h(selected) + '" selected>' + h(customBrandNameOf(selected)) + ' · 직접 입력</option>' : '')
+    + '<option value="__custom__">기타(직접 입력)…</option>';
 }
 
 /** 기기 저장(로컬) 모드에서도 후보가 고른 브랜드를 그대로 쓴다. */
@@ -44,16 +49,19 @@ function voiceBrandForAction(action, menuId) {
   const own = menuBrandId(menuId);
   if (own) return {id: own, name: brandNameOf(own)};
   const source = (action && action.order) || action || {};
-  const wanted = BRAND_IDS.indexOf(source.brandId) >= 0 ? source.brandId : (action && BRAND_IDS.indexOf(action.brandId) >= 0 ? action.brandId : '');
+  const known = id => typeof id === 'string' && (BRAND_IDS.indexOf(id) >= 0 || isCustomBrandId(id));
+  const wanted = known(source.brandId) ? source.brandId : (action && known(action.brandId) ? action.brandId : '');
   const wantedName = (typeof source.brandName === 'string' && source.brandName) || (action && typeof action.brandName === 'string' && action.brandName) || '';
   if (wanted) return {id: wanted, name: wantedName || brandNameOf(wanted)};
+  if (action && action.brandExplicit) return {id: '', name: ''};
   return brandPickForMenu(menuId);
 }
 
 function voiceBrandNote(c) {
   if (!c) return '';
+  if (isCustomBrandId(c.brandId)) return '“' + customBrandNameOf(c.brandId) + '” 직접 입력 브랜드로 담아요.';
   if (c.brandId) return '';
-  if (c.brandSpoken) return '“' + c.brandSpoken + '” 브랜드는 목록에 없어 브랜드 미지정으로 담아요.';
+  if (c.brandSpoken) return '“' + c.brandSpoken + '” 브랜드를 고르거나 기타(직접 입력)으로 이름을 적어 주세요.';
   return '';
 }
 
@@ -116,7 +124,7 @@ function voiceSync() {
     if (!c) return;
     if (el.dataset.vfield === 'name') c.name = String(el.value || '').slice(0, 30);
     else if (el.dataset.vfield === 'menu') c.menu = String(el.value || '').slice(0, 80);
-    else if (el.dataset.vfield === 'brand') { c.brandId = el.value; }
+    else if (el.dataset.vfield === 'brand') { if (el.value !== '__custom__') c.brandId = el.value; }
   });
   const t = $('voiceTranscript');
   if (t) voiceTranscript = String(t.value || '').slice(0, 2000);
@@ -132,7 +140,8 @@ function voiceApply(data) {
     const menu = [it.temperature, it.menuName].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
     if (!menu) continue;
     const spoken = String(it.brandName || '').trim();
-    const known = (typeof it.brandId === 'string' && BRAND_IDS.indexOf(it.brandId) >= 0) ? it.brandId : voiceBrandIdOf(spoken);
+    const rawId = typeof it.brandId === 'string' ? it.brandId : '';
+    const known = (BRAND_IDS.indexOf(rawId) >= 0 || isCustomBrandId(rawId)) ? rawId : voiceBrandIdOf(spoken);
     voiceCandidates.push({
       name: String(it.customerName || '').slice(0, 30),
       brandId: known || current,
@@ -337,18 +346,17 @@ async function voiceAddAll() {
   for (const c of list) {
     const menuName = String(c.menu || '').trim();
     if (!menuName) { skipped.push('메뉴 없음'); continue; }
-    const brandId = BRAND_IDS.indexOf(c.brandId) >= 0 ? c.brandId : '';
+    const rawBrand = typeof c.brandId === 'string' ? c.brandId : '';
+    const brandId = (BRAND_IDS.indexOf(rawBrand) >= 0 || isCustomBrandId(rawBrand)) ? rawBrand : '';
     const brandName = brandId ? brandNameOf(brandId) : '';
     try {
       const match = voiceFindMenu(menuName);
       if (match) {
         const menuBrand = menuBrandId(match.id);
         await mutate({type: 'add', order: {name: String(c.name || '').trim(), menuId: match.id, qty: c.qty, brandId: menuBrand || brandId, brandName: menuBrand ? brandNameOf(menuBrand) : brandName}});
-      } else if (isAdmin()) {
-        await mutate({type: 'addCustomOrder', menuId: voiceMenuId(menuName), menuName, brandId, brandName, order: {name: String(c.name || '').trim(), qty: c.qty}});
       } else {
-        skipped.push(menuName + ' (메뉴판에 없음)');
-        continue;
+        // 메뉴판에 없는 메뉴도 직접 추가로 담는다(공유방 참여자는 수정 키로 담김이 서버에서 확인됩니다).
+        await mutate({type: 'addCustomOrder', menuId: voiceMenuId(menuName), menuName, brandId, brandName, brandExplicit: true, order: {name: String(c.name || '').trim(), qty: c.qty}});
       }
       added++;
     } catch (error) {
@@ -370,9 +378,31 @@ document.addEventListener('input', event => {
   if (el.id === 'voiceTranscript') { voiceTranscript = String(el.value || '').slice(0, 2000); return; }
   if (el.dataset && el.dataset.vfield) voiceSync();
 });
+function voiceCustomBrandPrompt(i) {
+  voiceSync();
+  const c = voiceCandidates[i];
+  if (!c) return;
+  const value = isCustomBrandId(c.brandId) ? customBrandNameOf(c.brandId) : (c.brandSpoken || '');
+  modal('기타 카페 이름', '<p class="form-help" style="margin-top:18px">목록에 없는 카페는 이름을 적으면 그 이름으로 주문표에 따로 묶입니다.</p><label for="voiceBrandName">카페 이름</label><input id="voiceBrandName" maxlength="30" placeholder="예: 맨랩커피" value="' + h(value) + '">',
+    '<button class="btn" data-action="dismiss">취소</button><button class="btn primary" data-action="voiceBrandApply" data-vindex="' + i + '">이 브랜드로 담기</button>');
+  setTimeout(() => { const el = $('voiceBrandName'); if (el) el.focus(); }, 0);
+}
+
+function voiceApplyCustomBrand(i) {
+  const field = $('voiceBrandName');
+  const name = String(field && field.value || '').replace(/\s+/g, ' ').trim();
+  if (!name || name.length > 30 || /[\u0000-\u001f\u007f]/.test(name)) throw new Error('카페 이름을 1~30자로 입력해 주세요.');
+  const c = voiceCandidates[i];
+  if (c) { c.brandId = CUSTOM_BRAND_PREFIX + name; c.brandSpoken = ''; }
+  dismiss();
+  voiceRenderBody();
+}
+
 document.addEventListener('change', event => {
   const el = event.target;
-  if (el && el.dataset && el.dataset.vfield) voiceSync();
+  if (!el || !el.dataset) return;
+  if (el.dataset.vfield === 'brand' && el.value === '__custom__') { voiceCustomBrandPrompt(Number(el.dataset.vindex)); return; }
+  if (el.dataset.vfield) voiceSync();
 });
 const voiceBaseRender = render;
 render = function () {

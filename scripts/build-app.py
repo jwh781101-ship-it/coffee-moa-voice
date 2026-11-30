@@ -46,7 +46,7 @@ GAS_NEW = (
 )
 
 BUSY_GUARD_OLD = "!['tab','receipt','receiptView','filter','person','anonymous','qty','big','dismiss','shortcut'].includes(a)"
-BUSY_GUARD_NEW = "!['tab','receipt','receiptView','filter','person','anonymous','qty','big','dismiss','shortcut','voiceRecord','voiceText','voiceAnalyze','voiceQty','voiceRemove','voiceClear'].includes(a)"
+BUSY_GUARD_NEW = "!['tab','receipt','receiptView','filter','person','anonymous','qty','big','dismiss','shortcut','voiceRecord','voiceText','voiceAnalyze','voiceQty','voiceRemove','voiceClear','voiceBrandApply'].includes(a)"
 
 CLICK_TAIL_OLD = "else if(a==='refresh')await refresh();\n}catch(error){toast(friendly(error));}});"
 CLICK_TAIL_NEW = (
@@ -56,6 +56,7 @@ CLICK_TAIL_NEW = (
     "else if(a==='voiceAnalyze')await voiceAnalyzeText();\n"
     "else if(a==='voiceQty'){voiceSync();const c=voiceCandidates[Number(b.dataset.vindex)];if(c){c.qty=Math.max(1,Math.min(99,c.qty+Number(b.dataset.delta)));voiceRenderBody();}}\n"
     "else if(a==='voiceRemove'){voiceSync();voiceCandidates.splice(Number(b.dataset.vindex),1);voiceRenderBody();}\n"
+    "else if(a==='voiceBrandApply')voiceApplyCustomBrand(Number(b.dataset.vindex));\n"
     "else if(a==='voiceClear'){voiceCandidates=[];voiceUnresolved=[];voiceTranscript='';voiceNote='';voiceRenderBody();}\n"
     "else if(a==='voiceAdd')await voiceAddAll();\n"
     "}catch(error){toast(friendly(error));}});"

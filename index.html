@@ -138,6 +138,8 @@ dialog{width:560px;max-width:94vw;max-height:88dvh;padding:0;overflow:auto;borde
 .voice-step b{min-width:28px;text-align:center;font-size:13px}
 .voice-row-menu .textbtn{flex:none;padding:8px 5px;font-size:12px}
 .voice-brand-note{display:block;margin-top:8px;color:#8a5a12;font-size:11px;line-height:1.55}
+#customMenuBrandName{margin-top:8px}
+input[hidden]{display:none}
 .voice-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;flex-wrap:wrap}
 .voice-foot .helper{margin:0}
 @media(max-width:680px){.voice-help{font-size:11px}.voice-row{padding:10px}.voice-row-head .voice-name{max-width:none;flex:1}.voice-foot .btn{width:100%}.voice-row-menu{flex-wrap:wrap}.voice-row-menu .voice-menu{flex:1 1 100%}.voice-row-menu .voice-step{margin-right:auto}.voice-row-menu .textbtn{margin-left:auto}}
@@ -170,13 +172,17 @@ const BRAND_NONE_NAME='브랜드 미지정';
 let receiptView='all';
 try{if(localStorage.getItem('coffee-moa-receipt-view')==='brand')receiptView='brand';}catch(ignore){}
 function menuBrandId(menuId){if(typeof menuId!=='string')return '';const match=/^([a-z]{3,20})-[0-9a-f]{64}$/.exec(menuId);return match&&BRAND_IDS.indexOf(match[1])>=0?match[1]:'';}
-function brandNameOf(id){const b=BRAND_CATALOG.find(x=>x.id===id);return b&&b.name?b.name:(BRAND_IDS.indexOf(id)>=0?id:'미지정');}
+/* CUSTOM_BRAND_V19 — 15개 목록에 없는 카페도 custom:이름 으로 그대로 담아 브랜드별 카드로 묶습니다. */
+const CUSTOM_BRAND_PREFIX='custom:';
+function isCustomBrandId(id){return typeof id==='string'&&id.indexOf(CUSTOM_BRAND_PREFIX)===0&&id.length>CUSTOM_BRAND_PREFIX.length;}
+function customBrandNameOf(id){return isCustomBrandId(id)?id.slice(CUSTOM_BRAND_PREFIX.length):'';}
+function brandNameOf(id){if(isCustomBrandId(id))return customBrandNameOf(id);const b=BRAND_CATALOG.find(x=>x.id===id);return b&&b.name?b.name:(BRAND_IDS.indexOf(id)>=0?id:'미지정');}
 function menuBrandName(menuId){const id=menuBrandId(menuId);return id?brandNameOf(id):'';}
-function activeBrand(){const id=state.menuSource?.brandId;return id&&BRAND_IDS.indexOf(id)>=0?{id,name:brandNameOf(id)}:null;}
+function activeBrand(){const id=state.menuSource?.brandId;if(!id)return null;if(isCustomBrandId(id))return{id,name:customBrandNameOf(id)};return BRAND_IDS.indexOf(id)>=0?{id,name:brandNameOf(id)}:null;}
 /* 브랜드 메뉴는 메뉴 id의 브랜드를, 공통·직접 메뉴는 지금 고른 브랜드를 씁니다. */
 function brandPickForMenu(menuId){const id=menuBrandId(menuId);if(id)return{id,name:brandNameOf(id)};const active=activeBrand();return active?{id:active.id,name:active.name}:{id:'',name:''};}
 /* 주문의 브랜드: 저장된 brandId가 먼저, 없는 예전 주문은 메뉴 id에서 추론합니다. */
-function orderBrandId(o){if(!o)return '';if(typeof o.brandId==='string'&&o.brandId)return BRAND_IDS.indexOf(o.brandId)>=0?o.brandId:'';return menuBrandId(o.menuId);}
+function orderBrandId(o){if(!o)return '';if(typeof o.brandId==='string'&&o.brandId)return (BRAND_IDS.indexOf(o.brandId)>=0||isCustomBrandId(o.brandId))?o.brandId:'';return menuBrandId(o.menuId);}
 function orderBrandName(o){const id=orderBrandId(o);if(!id)return '';return (typeof o.brandName==='string'&&o.brandName)||brandNameOf(id);}
 function brandLabelOf(o){const id=orderBrandId(o);if(id)return{key:id,name:orderBrandName(o),common:false};return{key:'none',name:BRAND_NONE_NAME,common:true};}
 function brandTagHTML(o){const b=brandLabelOf(o);return '<span class="brand-tag'+(b.common?' none':'')+'">'+h(b.name)+'</span>';}
@@ -271,10 +277,34 @@ async function removeSummary(menuId,menuName,brandId,removeAll){if(!isAdmin())th
 function isDirectMenu(m){return !!m&&typeof m.id==='string'&&m.id.startsWith('custom-');}
 function mergeDirectMenus(base,direct){const common=makeDefaultMenus(),keys=new Set(common.map(m=>menuV5RepresentativeKey(m.name)).filter(Boolean)),seen=new Set(),custom=[];for(const m of direct||[]){const k=normalize(m.name);if(!isDirectMenu(m)||seen.has(k)||keys.has(menuV5RepresentativeKey(m.name)))continue;seen.add(k);custom.push(m);}const rest=composeMenusWithCommon(base).filter(m=>!isCommonMenu(m)&&!isDirectMenu(m)&&!seen.has(normalize(m.name)));const result=common.concat(custom,rest);if(result.length>609)throw new Error('직접 추가 메뉴를 포함해 최대 609개까지 사용할 수 있습니다.');return result;}
 function directMenuButton(){return isAdmin()?'<button class="direct-menu-btn" data-action="customMenu" data-mutate>+ 직접 메뉴 추가</button>':'';}
-function customMenuDialog(){if(!isAdmin())throw new Error('메뉴 추가는 담당자만 할 수 있습니다.');const q=Math.max(1,Math.min(99,Number($('addQty')?.value||qty)||1));modal('직접 입력해서 바로 담기','<p class="form-help" style="margin-top:18px">메뉴 이름과 잔수를 입력하면 <b>지금 모인 커피</b>에 바로 집계됩니다.</p><label for="customMenuName">메뉴 이름</label><input id="customMenuName" maxlength="80" placeholder="예: 아이스 헤이즐넛 라떼" value="'+h(search)+'"><label for="customMenuQty">잔수</label><input id="customMenuQty" type="number" min="1" max="99" step="1" inputmode="numeric" value="'+q+'" aria-label="직접 입력 주문 잔수"><p class="form-help">주문자: '+h(($('personName')?.value||selectedName||'').trim()||'이름 없이')+'</p><div class="note">입력한 메뉴는 아래 집계에 바로 추가됩니다. 메뉴 카드로는 표시하지 않으며, 같은 메뉴는 잔수를 더해 집계합니다.</div>','<button class="btn" data-action="dismiss">취소</button><button id="customMenuSave" class="btn primary" data-action="saveCustomMenu" data-mutate>바로 집계하기</button>');setTimeout(()=>$('customMenuName')?.focus(),0);}
-async function saveCustomMenu(){if(!isAdmin())throw new Error('메뉴 추가는 담당자만 할 수 있습니다.');const name=$('customMenuName').value.trim(),q=Number($('customMenuQty').value),person=($('personName')?.value||selectedName||'').trim();if(!name||name.length>80||/[\u0000-\u001f\u007f]/.test(name))throw new Error('메뉴 이름을 1~80자로 입력해 주세요.');if(!Number.isInteger(q)||q<1||q>99)throw new Error('잔수는 1~99잔으로 입력해 주세요.');const current=sortedMenuList(),key=menuV5RepresentativeKey(name),existing=current.find(m=>normalize(m.name)===normalize(name)||(key&&menuV5RepresentativeKey(m.name)===key)),m=existing||{id:'custom-'+uid(),name};if(!existing)mergeDirectMenus(current,current.filter(isDirectMenu).concat(m));const brand=brandPickForMenu(m.id);const before=new Set(orders().map(o=>o.id));await mutate({type:'addCustomOrder',menuId:m.id,menuName:m.name,brandId:brand.id,brandName:brand.name,order:{name:person,qty:q}});const added=orders().find(o=>!before.has(o.id));lastUndo=added?.id||null;filter='all';search='';menuVisible=24;if(!keepName){selectedName='';qty=1;}dismiss();render();toast(m.name+' '+q+'잔을 바로 집계했어요.',!!lastUndo);}
+function customMenuDialog(){if(!isAdmin())throw new Error('메뉴 추가는 담당자만 할 수 있습니다.');const q=Math.max(1,Math.min(99,Number($('addQty')?.value||qty)||1));const active=activeBrand(),activeId=active?active.id:'',custom=isCustomBrandId(activeId);const options='<option value="">브랜드 미지정</option>'+BRAND_CATALOG.map(b=>'<option value="'+h(b.id)+'" '+(b.id===activeId?'selected':'')+'>'+h(b.name)+'</option>').join('')+(custom?'<option value="'+h(activeId)+'" selected>'+h(customBrandNameOf(activeId))+' · 직접 입력</option>':'')+'<option value="__custom__">기타(직접 입력)…</option>';modal('직접 입력해서 바로 담기','<p class="form-help" style="margin-top:18px">메뉴 이름과 잔수를 입력하면 <b>지금 모인 커피</b>에 바로 집계됩니다.</p><label for="customMenuName">메뉴 이름</label><input id="customMenuName" maxlength="80" placeholder="예: 딸기에이드" value="'+h(search)+'"><label for="customMenuBrand">브랜드</label><select id="customMenuBrand" style="width:100%">'+options+'</select><input id="customMenuBrandName" maxlength="30" placeholder="카페 이름 (예: 맨랩커피)" value="'+h(custom?customBrandNameOf(activeId):'')+'" '+(custom?'':'hidden')+' aria-label="직접 입력할 카페 이름"><label for="customMenuQty">잔수</label><input id="customMenuQty" type="number" min="1" max="99" step="1" inputmode="numeric" value="'+q+'" aria-label="직접 입력 주문 잔수"><p class="form-help">주문자: '+h(($('personName')?.value||selectedName||'').trim()||'이름 없이')+'</p><div class="note">입력한 메뉴는 아래 집계에 바로 추가됩니다. 메뉴 카드로는 표시하지 않으며, 같은 메뉴는 잔수를 더해 집계합니다.</div>','<button class="btn" data-action="dismiss">취소</button><button id="customMenuSave" class="btn primary" data-action="saveCustomMenu" data-mutate>바로 집계하기</button>');setTimeout(()=>$('customMenuName')?.focus(),0);}
+async function saveCustomMenu(){
+  if(!isAdmin())throw new Error('메뉴 추가는 담당자만 할 수 있습니다.');
+  const name=$('customMenuName').value.trim(),q=Number($('customMenuQty').value),person=($('personName')?.value||selectedName||'').trim();
+  if(!name||name.length>80||/[\u0000-\u001f\u007f]/.test(name))throw new Error('메뉴 이름을 1~80자로 입력해 주세요.');
+  if(!Number.isInteger(q)||q<1||q>99)throw new Error('잔수는 1~99잔으로 입력해 주세요.');
+  const picked=$('customMenuBrand')?.value||'';
+  let pickedId=picked;
+  if(picked==='__custom__'){
+    const typed=String($('customMenuBrandName')?.value||'').replace(/\s+/g,' ').trim();
+    if(!typed||typed.length>30||/[\u0000-\u001f\u007f]/.test(typed))throw new Error('카페 이름을 1~30자로 입력해 주세요.');
+    pickedId=CUSTOM_BRAND_PREFIX+typed;
+  }
+  const current=sortedMenuList(),key=menuV5RepresentativeKey(name),existing=current.find(m=>normalize(m.name)===normalize(name)||(key&&menuV5RepresentativeKey(m.name)===key)),m=existing||{id:'custom-'+uid(),name};
+  if(!existing)mergeDirectMenus(current,current.filter(isDirectMenu).concat(m));
+  const activeId=activeBrand()?.id||'';
+  const brand=(pickedId===activeId)?brandPickForMenu(m.id):{id:pickedId,name:pickedId?brandNameOf(pickedId):''};
+  const before=new Set(orders().map(o=>o.id));
+  await mutate({type:'addCustomOrder',menuId:m.id,menuName:m.name,brandId:brand.id,brandName:brand.name,brandExplicit:true,order:{name:person,qty:q}});
+  const added=orders().find(o=>!before.has(o.id));
+  lastUndo=added?.id||null;
+  filter='all';search='';menuVisible=24;
+  if(!keepName){selectedName='';qty=1;}
+  dismiss();render();
+  toast(m.name+' '+q+'잔을 '+(brand.name||'브랜드 미지정')+' 주문으로 집계했어요.',!!lastUndo);
+}
 function addCustomOrderLocally(a){if(!isAdmin())throw new Error('담당자만 직접 주문을 추가할 수 있습니다.');const name=typeof a.menuName==='string'?a.menuName.trim():'',id=typeof a.menuId==='string'?a.menuId.trim():'',person=typeof a.order?.name==='string'?a.order.name.trim():null,q=a.order?.qty;if(!id||id.length>100||!name||name.length>80||/[\u0000-\u001f\u007f]/.test(id+name)||person===null||person.length>80||/[\u0000-\u001f\u007f]/.test(person)||!Number.isInteger(q)||q<1||q>99)throw new Error('메뉴 이름과 잔수를 확인해 주세요.');if(state.orders.length>=150)throw new Error('한 주문판에는 최대 150건까지 담을 수 있습니다.');let m=makeDefaultMenus().find(m=>m.id===id)||state.menus.find(m=>m.id===id);if(m&&m.name!==name)throw new Error('메뉴를 다시 확인해 주세요.');if(!m){if(!/^custom-[A-Za-z0-9-]+$/.test(id))throw new Error('메뉴를 다시 확인해 주세요.');if(state.menus.length>=609)throw new Error('메뉴는 최대 609개까지 사용할 수 있습니다.');m={id,name};mergeDirectMenus(state.menus,state.menus.filter(isDirectMenu).concat(m));}const brand=voiceBrandForAction(a,m.id),order={id:uid(),name:person,menuId:m.id,menuName:m.name,brandId:brand.id,brandName:brand.name,qty:q,createdAt:Date.now()};if(!state.menus.some(x=>x.id===m.id)&&isDirectMenu(m))state.menus.push(m);state.orders.push(order);}
-function actionLocal(a){if(a.type==='add'){const m=makeDefaultMenus().find(m=>m.id===a.order.menuId)||state.menus.find(m=>m.id===a.order.menuId);if(!m)throw new Error('메뉴를 다시 골라 주세요.');if(state.orders.length>=150)throw new Error('한 주문판에는 최대 150건까지 담을 수 있습니다.');const brand=voiceBrandForAction(a,m.id);state.orders.push({id:uid(),name:String(a.order.name||'').trim().slice(0,30),menuId:m.id,menuName:m.name,brandId:brand.id,brandName:brand.name,qty:a.order.qty,createdAt:Date.now()});}else if(a.type==='update'){const o=state.orders.find(o=>o.id===a.orderId);if(!o)throw new Error('주문을 찾을 수 없습니다.');if(a.patch.menuId&&a.patch.menuId!==o.menuId){const m=state.menus.find(m=>m.id===a.patch.menuId);if(!m)throw new Error('메뉴를 다시 골라 주세요.');o.menuId=m.id;o.menuName=m.name;}if(a.patch.name!==undefined)o.name=String(a.patch.name).trim().slice(0,30);if(a.patch.qty!==undefined)o.qty=a.patch.qty;if(a.patch.brandId!==undefined){const bid=BRAND_IDS.indexOf(a.patch.brandId)>=0?a.patch.brandId:'';o.brandId=bid;o.brandName=bid?((typeof a.patch.brandName==='string'&&a.patch.brandName)||brandNameOf(bid)):'';}}else if(a.type==='remove'){state.orders=state.orders.filter(o=>o.id!==a.orderId);}else if(a.type==='addCustomOrder'){addCustomOrderLocally(a);}else if(a.type==='removeSummary'){if(!isAdmin())throw new Error('담당자만 삭제할 수 있습니다.');state.orders=removeSummaryOrders(state.orders,a.menuId,a.menuName,a.brandId||'',a.removeAll);}else if(a.type==='close'){state.closed=!!a.closed;}else if(a.type==='configure'){Object.assign(state,clone(a.config));}saveLocal();return state;}
+function actionLocal(a){if(a.type==='add'){const m=makeDefaultMenus().find(m=>m.id===a.order.menuId)||state.menus.find(m=>m.id===a.order.menuId);if(!m)throw new Error('메뉴를 다시 골라 주세요.');if(state.orders.length>=150)throw new Error('한 주문판에는 최대 150건까지 담을 수 있습니다.');const brand=voiceBrandForAction(a,m.id);state.orders.push({id:uid(),name:String(a.order.name||'').trim().slice(0,30),menuId:m.id,menuName:m.name,brandId:brand.id,brandName:brand.name,qty:a.order.qty,createdAt:Date.now()});}else if(a.type==='update'){const o=state.orders.find(o=>o.id===a.orderId);if(!o)throw new Error('주문을 찾을 수 없습니다.');if(a.patch.menuId&&a.patch.menuId!==o.menuId){const m=state.menus.find(m=>m.id===a.patch.menuId);if(!m)throw new Error('메뉴를 다시 골라 주세요.');o.menuId=m.id;o.menuName=m.name;}if(a.patch.name!==undefined)o.name=String(a.patch.name).trim().slice(0,30);if(a.patch.qty!==undefined)o.qty=a.patch.qty;if(a.patch.brandId!==undefined){const raw=typeof a.patch.brandId==='string'?a.patch.brandId:'',bid=(BRAND_IDS.indexOf(raw)>=0||isCustomBrandId(raw))?raw:'';o.brandId=bid;o.brandName=bid?((typeof a.patch.brandName==='string'&&a.patch.brandName)||brandNameOf(bid)):'';}}else if(a.type==='remove'){state.orders=state.orders.filter(o=>o.id!==a.orderId);}else if(a.type==='addCustomOrder'){addCustomOrderLocally(a);}else if(a.type==='removeSummary'){if(!isAdmin())throw new Error('담당자만 삭제할 수 있습니다.');state.orders=removeSummaryOrders(state.orders,a.menuId,a.menuName,a.brandId||'',a.removeAll);}else if(a.type==='close'){state.closed=!!a.closed;}else if(a.type==='configure'){Object.assign(state,clone(a.config));}saveLocal();return state;}
 async function mutate(a){if(busy)throw new Error('저장 중입니다. 잠시만 기다려 주세요.');if(!isAdmin()&&state.closed)throw new Error('마감된 주문입니다. 담당자에게 변경을 요청해 주세요.');if(a.order&&(!Number.isInteger(a.order.qty)||a.order.qty<1||a.order.qty>99))throw new Error('수량은 1~99잔으로 입력해 주세요.');if(a.patch?.qty!==undefined&&(!Number.isInteger(a.patch.qty)||a.patch.qty<1||a.patch.qty>99))throw new Error('수량은 1~99잔으로 입력해 주세요.');generation++;const targetRoom=roomId;const cred=roomId?credential():null;const signature=JSON.stringify(a);if(roomId){store.pendingChanges=store.pendingChanges||{};const pending=store.pendingChanges[roomId];if(pending){if(pending.signature!==signature)throw new Error('이전 저장 결과가 확인되지 않았습니다. 먼저 ‘저장 결과 확인’을 눌러 주세요.');a=clone(pending.action);}else{a.requestId=secureKey();if(isAdmin()&&['configure','update','remove','removeSummary','addCustomOrder','close'].includes(a.type))a.expectedRevision=state.revision;store.pendingChanges[roomId]={action:clone(a),signature};if(!persist()){delete store.pendingChanges[roomId];throw new Error('재시도 정보를 저장할 수 없어 전송하지 않았습니다. 브라우저 저장 공간을 확인해 주세요.');}}}setBusy(true);try{if(roomId){try{state=await gas('changeRoom',targetRoom,cred,a);}catch(first){if(/ROOM_|REVISION_|FORBIDDEN|UNAUTHORIZED|INVALID_|ORDER_|MENU_|REQUEST_|STORAGE_/i.test(friendlyRaw(first)))throw first;state=await gas('changeRoom',targetRoom,cred,a);}delete store.pendingChanges[targetRoom];persist();}else actionLocal(a);render();return state;}catch(e){const definite=/ROOM_|REVISION_|FORBIDDEN|UNAUTHORIZED|INVALID_|ORDER_|MENU_|REQUEST_|STORAGE_/i.test(friendlyRaw(e));if(targetRoom&&definite){delete store.pendingChanges[targetRoom];persist();}if(targetRoom){try{const next=await gas('readRoom',targetRoom,cred);if(targetRoom===roomId&&next.revision>=state.revision)state=next;}catch(ignore){}}else state=clone(store.local);render();throw e;}finally{setBusy(false);}}
 function friendlyRaw(e){return String(e?.message||e||'');}
 
@@ -300,8 +330,53 @@ function menuType(m){const n=String(typeof m==='string'?m:m?.name||'').normalize
 function compactLegend(){return '<div class="menu-legend" aria-label="메뉴 색상 안내"><span class="legend-coffee">커피</span><span class="legend-tea">차·티</span><span class="legend-drink">기타 음료</span><small>메뉴명 기준</small></div>';}
 function menuHTML(sum=summarize()){const ms=sortedMenuList().filter(m=>!isDirectMenu(m)&&(filter==='all'||filter==='decaf'&&menuProfile(m.name).decaf||temp(m)===filter)&&matchMenuSearch(m.name,search));const visible=ms.slice(0,menuVisible);if(!ms.length)return '<div class="empty" style="grid-column:1/-1">해당하는 메뉴가 없어요.<br>'+directMenuButton()+'</div>';let lastGroup='';let html=compactLegend()+(!visible.some(isCommonMenu)?'<div class="direct-menu-search">'+directMenuButton()+'</div>':'')+visible.map(m=>{const p=menuProfile(m.name),common=isCommonMenu(m),group=common?'featured':'others',type=menuType(m);const heading=group!==lastGroup?'<div class="menu-section-title '+group+'"><div class="menu-heading-copy"><span>'+(group==='featured'?'공통 대표 메뉴 9개':'브랜드별 나머지 메뉴')+'</span><small>'+(group==='featured'?(activeBrand()?brandNameOf(activeBrand().id)+' 주문으로 담김':'브랜드 미지정으로 담김'):'저장된 브랜드 메뉴')+'</small></div>'+(group==='featured'?directMenuButton():'')+'</div>':'';lastGroup=group;const temperature=temp(m),count=sum.filter(x=>x.menuId===m.id&&x.name===m.name).reduce((n,x)=>n+x.qty,0);return heading+'<button class="menu compact-menu menu-'+type+(common?' featured':'')+(p.decaf?' decaf':'')+'" data-action="add" data-id="'+h(m.id)+'" data-mutate title="'+h(m.name)+'" aria-label="'+h(m.name)+' 추가" '+(busy||catalogUpdating||(!isAdmin()&&state.closed)?'disabled':'')+'><span class="menu-meta"><span class="menu-kind">'+(type==='coffee'?'커피':type==='tea'?'차·티':'음료')+'</span>'+(temperature!=='etc'?'<span class="menu-hint">'+(temperature==='hot'?'HOT':'ICE')+'</span>':'')+(p.decaf?'<span class="menu-hint" title="디카페인">D</span>':'')+(count?'<span class="menu-count">'+count+'잔</span>':'')+'</span><span class="menu-name">'+h(m.name)+'</span><span class="menu-plus" aria-hidden="true">+</span></button>';}).join('');if(ms.length>visible.length)html+='<button class="btn menuMore" data-action="moreMenus">메뉴 더 보기 <small>'+visible.length+' / '+ms.length+'</small></button>';return html;}
 /* COMPACT_MENU_V14_END */
-function brandStageHTML(){const b=BRAND_CATALOG.find(x=>x.id===state.menuSource?.brandId),manager=isAdmin(),directCount=sortedMenuList().filter(isDirectMenu).length;return '<section class="brand-stage"><div class="brand-stage-top"><div><span class="eyebrow">CHOOSE YOUR CAFE</span><h3>어느 카페에서 주문할까요?</h3></div><span class="brand-label">'+h(b?.name||'기본 메뉴')+'</span></div><div class="brand-select-row">'+(manager?'<select id="activeBrand" class="brand-select" aria-label="카페 브랜드 선택" data-mutate><option value="">브랜드 선택 안함 · 기본 메뉴</option>'+BRAND_CATALOG.map(c=>'<option value="'+h(c.id)+'" '+(c.id===b?.id?'selected':'')+' '+''+'>'+h(c.name)+(c.available===false?' · 공통 9개':'')+'</option>').join('')+'</select>':'<div class="brand-select">'+h(b?.name||state.cafe||'기본 메뉴')+'</div>')+(manager&&b&&b.available!==false?'<button class="btn soft" data-action="updateActiveBrand" '+(catalogUpdating?'disabled':'')+'>'+(catalogUpdating===b.id?'업데이트 중…':'메뉴 업데이트')+'</button>':'')+'</div><div class="brand-now">'+(b?'지금 담는 커피는 <b>'+h(b.name)+'</b> 주문으로 기록됩니다. 공통 대표 메뉴도 같은 브랜드로 집계돼요.':'브랜드를 고르지 않아 <b>브랜드 미지정</b>으로 기록됩니다. 특정 카페에서 주문한다면 브랜드를 골라 주세요.')+'</div><p class="brand-meta">'+(b?(b.available===false?'공통 9개'+' · 브랜드 전용 목록은 아직 없습니다.':'공통 9개'+' + 브랜드 '+Math.max(0,sortedMenuList().length-9-directCount)+'개 · '+h(catalogTime(state.menuSource.checkedAt))+' 확인'):'브랜드를 고르지 않아도 대표 메뉴와 디카페인을 바로 담을 수 있어요.')+'</p><p class="brand-helper">'+(manager?'브랜드를 선택하면 아래 메뉴판에 바로 반영됩니다. 업데이트 버튼을 누를 때만 공식 사이트를 다시 읽습니다.':'대표 메뉴를 먼저 보여드려요. 메뉴를 눌러 주문을 추가하세요.')+'</p>'+(b&&catalogErrors[b.id]?'<div class="progress-note danger-note">업데이트 실패: '+h(catalogErrors[b.id])+' 기존 메뉴를 유지합니다.</div>':b&&catalogDiffs[b.id]?'<div class="progress-note">목록 업데이트 완료 · 새로 확인 '+catalogDiffs[b.id].added.length+'개 / 목록에서 빠짐 '+catalogDiffs[b.id].removed.length+'개</div>':'')+'</section>';}
-async function selectBrand(id,silent=false){if(!isAdmin())throw new Error('브랜드 변경은 담당자만 할 수 있습니다.');const b=id?BRAND_CATALOG.find(x=>x.id===id):null;if(id&&!b)throw new Error('이 브랜드를 찾을 수 없습니다.');const menus=mergeDirectMenus(b?b.menus:[],state.menus.filter(isDirectMenu));const menuSource=b?{brandId:b.id,checkedAt:b.checkedAt,custom:false}:null;filter='all';search='';menuVisible=24;await mutate({type:'configure',config:{title:state.title,cafe:b?.name||'',menus,roster:state.roster||[],menuSource}});if($('dialog').open)dismiss();if(!silent)toast((b?b.name:'기본')+' 메뉴를 바로 반영했어요. 기존 주문은 그대로 유지됩니다.');}
+function brandStageHTML(){
+  const manager=isAdmin(),directCount=sortedMenuList().filter(isDirectMenu).length;
+  const customName=customBrandNameOf(state.menuSource?.brandId);
+  const b=customName?null:BRAND_CATALOG.find(x=>x.id===state.menuSource?.brandId);
+  const activeName=customName||b?.name||'';
+  const options='<option value="">브랜드 선택 안함 · 기본 메뉴</option>'
+    +BRAND_CATALOG.map(c=>'<option value="'+h(c.id)+'" '+(b&&c.id===b.id?'selected':'')+'>'+h(c.name)+(c.available===false?' · 공통 9개':'')+'</option>').join('')
+    +(customName?'<option value="'+h(state.menuSource.brandId)+'" selected>'+h(customName)+' · 직접 입력</option>':'')
+    +'<option value="__custom__">기타(직접 입력)…</option>';
+  const now=customName?'지금 담는 커피는 <b>'+h(customName)+'</b> 주문으로 기록됩니다. 메뉴판에 없는 메뉴는 <b>+ 직접 메뉴 추가</b>로 그 브랜드에 담아요.'
+    :(b?'지금 담는 커피는 <b>'+h(b.name)+'</b> 주문으로 기록됩니다. 공통 대표 메뉴도 같은 브랜드로 집계돼요.'
+    :'브랜드를 고르지 않아 <b>브랜드 미지정</b>으로 기록됩니다. 목록에 없는 카페는 <b>기타(직접 입력)</b>으로 이름을 적어 주세요.');
+  const meta=customName?'직접 입력한 카페 · 공통 9개 + 직접 메뉴 '+directCount+'개'
+    :(b?(b.available===false?'공통 9개 · 브랜드 전용 목록은 아직 없습니다.':'공통 9개 + 브랜드 '+Math.max(0,sortedMenuList().length-9-directCount)+'개 · '+h(catalogTime(state.menuSource.checkedAt))+' 확인')
+    :'브랜드를 고르지 않아도 대표 메뉴와 디카페인을 바로 담을 수 있어요.');
+  return '<section class="brand-stage"><div class="brand-stage-top"><div><span class="eyebrow">CHOOSE YOUR CAFE</span><h3>어느 카페에서 주문할까요?</h3></div><span class="brand-label">'+h(activeName||'기본 메뉴')+'</span></div><div class="brand-select-row">'
+    +(manager?'<select id="activeBrand" class="brand-select" aria-label="카페 브랜드 선택" data-mutate>'+options+'</select>':'<div class="brand-select">'+h(activeName||state.cafe||'기본 메뉴')+'</div>')
+    +(manager&&b&&b.available!==false?'<button class="btn soft" data-action="updateActiveBrand" '+(catalogUpdating?'disabled':'')+'>'+(catalogUpdating===b.id?'업데이트 중…':'메뉴 업데이트')+'</button>':'')
+    +'</div><div class="brand-now">'+now+'</div><p class="brand-meta">'+meta+'</p><p class="brand-helper">'+(manager?'브랜드를 선택하면 아래 메뉴판에 바로 반영됩니다. 목록에 없는 카페는 기타(직접 입력)으로 이름을 적어 주세요.':'대표 메뉴를 먼저 보여드려요. 메뉴를 눌러 주문을 추가하세요.')+'</p>'
+    +(b&&catalogErrors[b.id]?'<div class="progress-note danger-note">업데이트 실패: '+h(catalogErrors[b.id])+' 기존 메뉴를 유지합니다.</div>':b&&catalogDiffs[b.id]?'<div class="progress-note">목록 업데이트 완료 · 새로 확인 '+catalogDiffs[b.id].added.length+'개 / 목록에서 빠짐 '+catalogDiffs[b.id].removed.length+'개</div>':'')
+    +'</section>';
+}
+async function selectBrand(id,silent=false){
+  if(id==='__custom__'){brandNameDialog();return;}
+  if(!isAdmin())throw new Error('브랜드 변경은 담당자만 할 수 있습니다.');
+  const custom=isCustomBrandId(id),b=(id&&!custom)?BRAND_CATALOG.find(x=>x.id===id):null;
+  if(id&&!custom&&!b)throw new Error('이 브랜드를 찾을 수 없습니다.');
+  const name=custom?customBrandNameOf(id):(b?b.name:'');
+  const menus=mergeDirectMenus(b?b.menus:[],state.menus.filter(isDirectMenu));
+  const menuSource=(b||custom)?{brandId:custom?id:b.id,checkedAt:custom?new Date().toISOString():b.checkedAt,custom:custom?true:false}:null;
+  filter='all';search='';menuVisible=24;
+  await mutate({type:'configure',config:{title:state.title,cafe:name,menus,roster:state.roster||[],menuSource}});
+  if($('dialog').open)dismiss();
+  if(!silent)toast((name||'기본')+' 메뉴를 바로 반영했어요. 기존 주문은 그대로 유지됩니다.');
+}
+/* 목록에 없는 카페 이름을 직접 받습니다. */
+function brandNameDialog(){
+  if(!isAdmin())throw new Error('브랜드 변경은 담당자만 할 수 있습니다.');
+  modal('기타 카페 이름','<p class="form-help" style="margin-top:18px">15개 목록에 없는 카페는 이름을 직접 적어 주세요. 그 이름으로 주문표에 따로 묶입니다.</p><label for="customBrandName">카페 이름</label><input id="customBrandName" maxlength="30" placeholder="예: 맨랩커피" value="'+h(customBrandNameOf(state.menuSource?.brandId))+'"><div class="note">고른 뒤에는 <b>+ 직접 메뉴 추가</b>에서 메뉴판에 없는 메뉴를 이 브랜드로 담을 수 있어요.</div>','<button class="btn" data-action="dismiss">취소</button><button class="btn primary" data-action="saveCustomBrand" data-mutate>이 브랜드로 담기</button>');
+  setTimeout(()=>$('customBrandName')?.focus(),0);
+}
+async function saveCustomBrand(){
+  const input=$('customBrandName'),name=String(input&&input.value||'').replace(/\s+/g,' ').trim();
+  if(!name||name.length>30||/[\u0000-\u001f\u007f]/.test(name))throw new Error('카페 이름을 1~30자로 입력해 주세요.');
+  await selectBrand(CUSTOM_BRAND_PREFIX+name);
+  toast('“'+name+'” 브랜드로 담아요. 메뉴판에 없는 메뉴는 + 직접 메뉴 추가로 담아 주세요.');
+}
 async function updateActiveBrand(){const id=state.menuSource?.brandId;if(!id)throw new Error('먼저 브랜드를 선택해 주세요.');if(catalogUpdating)return;catalogUpdating=id;delete catalogErrors[id];render();try{const result=await gas('updateBrandCatalog',id);mergeCatalogs([result.catalog]);catalogDiffs[id]={added:result.added||[],removed:result.removed||[]};await selectBrand(id,true);toast(result.catalog.name+' 메뉴를 업데이트하고 바로 반영했어요.');}catch(e){catalogErrors[id]=catalogError(e);toast('업데이트에 실패해 기존 메뉴를 유지했습니다.');}finally{catalogUpdating='';render();}}
 
 function summaryHTML(sum,n,manager){return `<aside class="card summary-card"><div class="summary-head"><h3>지금 모인 커피</h3><span class="pill">${state.closed?'마감':'취합 중'}</span></div><div class="big-number">${n}<span>잔</span></div><small>${manager?orders().length+'건의 주문':'모두의 주문 합계'}</small><div class="summary-list">${sum.length?sum.map(s=>`<div class="sum-row"><span>${h(s.name)} ${brandTagHTML(s)}</span><b>${s.qty}잔</b>${manager?`<div class="sum-controls"><button class="sum-remove-one" data-action="removeSummaryOne" data-menu="${h(s.menuId)}" data-menu-name="${h(s.name)}" data-brand="${h(s.brandId||'')}" data-mutate aria-label="${h(s.name)} 한 잔 삭제">−1잔</button><button class="sum-remove-all" data-action="removeSummaryAll" data-menu="${h(s.menuId)}" data-menu-name="${h(s.name)}" data-brand="${h(s.brandId||'')}" data-mutate aria-label="${h(s.name)} 전체 삭제">전체 삭제</button></div>`:''}</div>`).join(''):'<div class="empty">아직 빈 주문판이에요.<br>첫 번째 커피를 담아보세요.</div>'}</div>${manager&&sum.length?'<p class="summary-delete-help">−1잔은 마지막 주문에서 한 잔, 전체 삭제는 해당 메뉴의 모든 주문을 지웁니다.</p>':''}<div class="aside-actions"><button class="btn primary" data-action="receipt">주문표 크게 보기</button>${manager?`<button class="btn" data-action="close" data-mutate>${state.closed?'취합 다시 열기':'취합 마감하기'}</button>`:''}</div><p class="aside-foot">이름이 없어도 수량은 정확하게 합산됩니다.<br>한 사람이 여러 잔을 주문해도 괜찮아요.</p>${!roomId?'<div class="note">같이 고를 수 있다면?<br><b>‘링크로 함께’</b>로 같은 주문판을 공유하세요.</div>':''}</aside>`;}
@@ -317,7 +392,7 @@ function dismiss(){$('dialog').close();}
 function settings(){const pending=state.orders?.length||0;modal('메뉴·명단 설정',`<div class="note" style="margin-top:18px">스타벅스·메가MGC커피·컴포즈·할리스의 공식 목록에서 메뉴를 고를 수 있어요.<div style="margin-top:10px"><button class="btn small soft" data-action="brands">브랜드 메뉴 불러오기</button></div></div><label for="cfgTitle">주문판 제목</label><input id="cfgTitle" maxlength="60" value="${h(state.title)}"><label for="cfgCafe">카페 이름 <small>선택</small></label><input id="cfgCafe" maxlength="60" placeholder="예: 회사 앞 카페" value="${h(state.cafe)}"><label for="cfgMenus">메뉴 <small>한 줄에 하나씩</small></label><textarea id="cfgMenus" rows="9" maxlength="65000">${h(state.menus.map(m=>m.name).join('\n'))}</textarea><p class="form-help">‘아이스 아메리카노’, ‘핫 카페라테’처럼 주문 가능한 조합으로 적어 주세요. 최대 609개. 메뉴를 바꿔도 이미 받은 주문은 당시 메뉴명으로 남습니다.</p><label for="cfgRoster">자주 주문하는 사람 <small>선택</small></label><textarea id="cfgRoster" rows="4" maxlength="2500" placeholder="문주\n지훈\n민수">${h((state.roster||[]).join('\n'))}</textarea><p class="form-help">한 줄에 한 명씩, 최대 60명. 명단은 담당자 화면에만 표시됩니다.</p>`, '<button class="btn" data-action="dismiss">취소</button><button class="btn primary" data-action="saveSettings">설정 저장</button>');}
 async function saveSettings(){const title=$('cfgTitle').value.trim()||'오늘의 커피 주문',cafe=$('cfgCafe').value.trim(),names=[...new Set($('cfgMenus').value.split('\n').map(s=>s.trim()).filter(Boolean))],roster=[...new Set($('cfgRoster').value.split('\n').map(s=>s.trim()).filter(Boolean))];if(!names.length||names.length>609)throw new Error('메뉴는 1~609개로 등록해 주세요.');if(names.some(n=>n.length>80))throw new Error('메뉴명은 80자 이내로 입력해 주세요.');if(roster.length>60||roster.some(n=>n.length>30))throw new Error('명단은 60명까지, 이름은 30자 이내로 입력해 주세요.');const menus=names.map(name=>state.menus.find(m=>m.name===name)||{id:uid(),name});const changed=names.join('\n')!==state.menus.map(m=>m.name).join('\n');const menuSource=state.menuSource?{...state.menuSource,custom:state.menuSource.custom||changed}:null;await mutate({type:'configure',config:{title,cafe,menus,roster,menuSource}});dismiss();toast('메뉴와 명단을 저장했어요.');}
 async function addMenu(id){const name=($('personName')?.value||selectedName).trim();const q=Number($('addQty')?.value||qty);const brand=brandPickForMenu(id);const before=new Set(orders().map(o=>o.id));await mutate({type:'add',order:{name,menuId:id,qty:q,brandId:brand.id,brandName:brand.name}});const added=orders().find(o=>!before.has(o.id));lastUndo=added?.id||null;if(!keepName){selectedName='';qty=1;render();}toast(`${name||'이름 없이'} · ${sortedMenuList().find(m=>m.id===id)?.name||'메뉴'} ${q}잔 추가`,!!lastUndo);}
-function editOrder(id){const o=orders().find(o=>o.id===id);if(!o)return;const current=sortedMenuList().some(m=>m.id===o.menuId);modal('주문 수정',`<input type="hidden" id="editId" value="${h(id)}"><label for="editName">이름</label><input id="editName" maxlength="30" value="${h(o.name)}"><label for="editMenu">메뉴</label><select id="editMenu" style="width:100%">${!current?`<option value="${h(o.menuId)}">${h(o.menuName)} · 이전 메뉴</option>`:''}${sortedMenuList().map(m=>`<option value="${h(m.id)}" ${m.id===o.menuId?'selected':''}>${h(m.name)}${menuBrandId(m.id)?' · '+brandNameOf(menuBrandId(m.id)):''}</option>`).join('')}</select><label for="editBrand">브랜드 <small>공통·직접 메뉴일 때</small></label><select id="editBrand" style="width:100%"><option value="">브랜드 미지정</option>${BRAND_CATALOG.map(b=>`<option value="${h(b.id)}" ${b.id===orderBrandId(o)?'selected':''}>${h(b.name)}</option>`).join('')}</select><p class="form-help">브랜드 메뉴를 고르면 그 메뉴의 브랜드로 기록됩니다.</p><label for="editQty">수량</label><input id="editQty" type="number" min="1" max="99" value="${o.qty}">${state.closed?'<div class="note warning">확정 후 정정입니다. 저장 후 최신 주문표를 다시 전달해 주세요.</div>':''}`, '<button class="btn" data-action="dismiss">취소</button><button class="btn primary" data-action="saveEdit">수정 저장</button>');}
+function editOrder(id){const o=orders().find(o=>o.id===id);if(!o)return;const current=sortedMenuList().some(m=>m.id===o.menuId);modal('주문 수정',`<input type="hidden" id="editId" value="${h(id)}"><label for="editName">이름</label><input id="editName" maxlength="30" value="${h(o.name)}"><label for="editMenu">메뉴</label><select id="editMenu" style="width:100%">${!current?`<option value="${h(o.menuId)}">${h(o.menuName)} · 이전 메뉴</option>`:''}${sortedMenuList().map(m=>`<option value="${h(m.id)}" ${m.id===o.menuId?'selected':''}>${h(m.name)}${menuBrandId(m.id)?' · '+brandNameOf(menuBrandId(m.id)):''}</option>`).join('')}</select><label for="editBrand">브랜드 <small>공통·직접 메뉴일 때</small></label><select id="editBrand" style="width:100%"><option value="">브랜드 미지정</option>${BRAND_CATALOG.map(b=>`<option value="${h(b.id)}" ${b.id===orderBrandId(o)?'selected':''}>${h(b.name)}</option>`).join('')}${isCustomBrandId(orderBrandId(o))?`<option value="${h(orderBrandId(o))}" selected>${h(customBrandNameOf(orderBrandId(o)))} · 직접 입력</option>`:''}</select><p class="form-help">브랜드 메뉴를 고르면 그 메뉴의 브랜드로 기록됩니다.</p><label for="editQty">수량</label><input id="editQty" type="number" min="1" max="99" value="${o.qty}">${state.closed?'<div class="note warning">확정 후 정정입니다. 저장 후 최신 주문표를 다시 전달해 주세요.</div>':''}`, '<button class="btn" data-action="dismiss">취소</button><button class="btn primary" data-action="saveEdit">수정 저장</button>');}
 function sourceLabelHTML(){if(!state.menuSource)return '';const b=BRAND_CATALOG.find(x=>x.id===state.menuSource.brandId);if(!b)return '';return '<span class="helper" style="align-self:center;margin:0">'+h(b.name)+' · '+h(state.menuSource.checkedAt.slice(0,10))+' 공식 목록'+(state.menuSource.custom?' 기반·직접 수정':'')+'</span>';}
 function mergeCatalogs(catalogs,save=true){for(const c of catalogs){if(!c||typeof c.id!=='string'||!Array.isArray(c.menus)||!c.menus.length||typeof c.checkedAt!=='string')continue;const at=BRAND_CATALOG.findIndex(b=>b.id===c.id);if(at<0)BRAND_CATALOG.push(c);else if(Date.parse(c.checkedAt)>=Date.parse(BRAND_CATALOG[at].checkedAt))BRAND_CATALOG[at]=c;}if(save)try{localStorage.setItem(CATALOG_KEY,JSON.stringify(BRAND_CATALOG));}catch(e){toast('서버 목록은 갱신했지만 기기 캐시 저장 공간이 부족합니다.');}}
 function catalogTime(date){if(!date)return '아직 확인하지 않음';const time=new Date(date);return Number.isNaN(time.getTime())?'아직 확인하지 않음':time.toLocaleString('ko-KR',{timeZone:'Asia/Seoul',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});}
@@ -344,8 +419,8 @@ async function refresh(silent=false){if(!roomId||busy||$('dialog').open)return;c
 function startPoll(){clearInterval(pollTimer);if(roomId)pollTimer=setInterval(()=>{if(!document.hidden)refresh(true);},10000);}
 async function init(){setBusy(true);if(roomId){admin=!!store.admins[roomId];try{state=await gas('readRoom',roomId,credential());if(admin)store.activeRoom=roomId;persist();}catch(e){roomId='';admin=false;store.activeRoom='';state=clone(store.local);persist();toast('공유방을 열지 못했어요. '+friendly(e));}}await loadStoredCatalogs();setBusy(false);if(isAdmin()){try{const b=BRAND_CATALOG.find(c=>c.id===state.menuSource?.brandId);if(b&&!state.menuSource.custom&&b.menus.length){const desired=mergeDirectMenus(b.menus,state.menus.filter(isDirectMenu));const equal=state.menus.length===desired.length&&state.menus.every(m=>desired.some(x=>x.id===m.id&&x.name===m.name));if(!equal)await selectBrand(b.id,true);}else if(!roomId&&store.defaultMenuVersion!==5){const desired=composeMenusWithCommon(state.menus);if(JSON.stringify(desired)!==JSON.stringify(state.menus))await mutate({type:'configure',config:{title:state.title,cafe:state.cafe,menus:desired,roster:state.roster||[],menuSource:state.menuSource||null}});store.defaultMenuVersion=5;persist();}}catch(e){toast(friendly(e));}}render();startPoll();}
 document.addEventListener('input',e=>{const el=e.target;if(el.id==='personName'){selectedName=el.value;const label=$('targetLabel');if(label)label.textContent=(selectedName||'이름 없이')+' · '+qty+'잔씩';document.querySelectorAll('[data-action="person"]').forEach(b=>b.classList.toggle('selected',b.dataset.name===selectedName));}if(el.id==='menuSearch'){search=el.value;menuVisible=24;$('menuGrid').innerHTML=menuHTML();}if(el.id==='orderSearch'){orderSearch=el.value;$('orderList').innerHTML=orderHTML();}if(el.id==='brandSearch'){brandSearch=el.value;renderBrandItems();}if(el.id==='addQty'){qty=Math.max(1,Math.min(99,Number(el.value)||1));if($('targetLabel'))$('targetLabel').textContent=(selectedName||'이름 없이')+' · '+qty+'잔씩';}});
-document.addEventListener('change',async e=>{if(e.target.id==='activeBrand'){try{await selectBrand(e.target.value);}catch(error){toast(friendly(error));render();}return;}if(e.target.classList.contains('brand-check')){if(e.target.checked){if(brandSelected.size>=60){e.target.checked=false;toast('한 번에 60개까지 선택할 수 있습니다.');return;}brandSelected.add(e.target.dataset.id);}else brandSelected.delete(e.target.dataset.id);$('brandCount').textContent=brandSelected.size+' / 60개 선택';}if(e.target.id==='brandMode')brandApplyMode=e.target.value;if(e.target.id==='keepName')keepName=e.target.checked;if(e.target.id==='addQty'){e.target.value=qty;}});
-document.addEventListener('click',async e=>{const b=e.target.closest('[data-action]');if(!b||b.disabled)return;const a=b.dataset.action;if((busy||catalogUpdating)&&!['tab','receipt','receiptView','filter','person','anonymous','qty','big','dismiss','shortcut','voiceRecord','voiceText','voiceAnalyze','voiceQty','voiceRemove','voiceClear'].includes(a)){toast('저장 중입니다. 잠시만 기다려 주세요.');return;}try{
+document.addEventListener('change',async e=>{if(e.target.id==='activeBrand'){try{await selectBrand(e.target.value);}catch(error){toast(friendly(error));}render();return;}if(e.target.id==='customMenuBrand'){const field=$('customMenuBrandName');if(field){field.hidden=e.target.value!=='__custom__';if(!field.hidden)setTimeout(()=>field.focus(),0);}return;}if(e.target.classList.contains('brand-check')){if(e.target.checked){if(brandSelected.size>=60){e.target.checked=false;toast('한 번에 60개까지 선택할 수 있습니다.');return;}brandSelected.add(e.target.dataset.id);}else brandSelected.delete(e.target.dataset.id);$('brandCount').textContent=brandSelected.size+' / 60개 선택';}if(e.target.id==='brandMode')brandApplyMode=e.target.value;if(e.target.id==='keepName')keepName=e.target.checked;if(e.target.id==='addQty'){e.target.value=qty;}});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-action]');if(!b||b.disabled)return;const a=b.dataset.action;if((busy||catalogUpdating)&&!['tab','receipt','receiptView','filter','person','anonymous','qty','big','dismiss','shortcut','voiceRecord','voiceText','voiceAnalyze','voiceQty','voiceRemove','voiceClear','voiceBrandApply'].includes(a)){toast('저장 중입니다. 잠시만 기다려 주세요.');return;}try{
 if(a==='dismiss')dismiss();
 else if(a==='shortcut')handleShortcutClick(e);
 else if(a==='updateActiveBrand'&&isAdmin())await updateActiveBrand();
@@ -354,6 +429,7 @@ else if(a==='tab'){tab=b.dataset.tab;document.body.classList.remove('bigview');r
 else if(a==='settings'&&isAdmin())settings();
 else if(a==='customMenu'&&isAdmin())customMenuDialog();
 else if(a==='saveCustomMenu'&&isAdmin())await saveCustomMenu();
+else if(a==='saveCustomBrand'&&isAdmin())await saveCustomBrand();
 else if(a==='removeSummaryOne'&&isAdmin())await removeSummary(b.dataset.menu,b.dataset.menuName,b.dataset.brand||'',false);
 else if(a==='removeSummaryAll'&&isAdmin())await removeSummary(b.dataset.menu,b.dataset.menuName,b.dataset.brand||'',true);
 else if(a==='brands'&&isAdmin())brandList();
@@ -402,6 +478,7 @@ else if(a==='voiceText'){voiceOpen=true;voiceRenderBody();setTimeout(()=>{const 
 else if(a==='voiceAnalyze')await voiceAnalyzeText();
 else if(a==='voiceQty'){voiceSync();const c=voiceCandidates[Number(b.dataset.vindex)];if(c){c.qty=Math.max(1,Math.min(99,c.qty+Number(b.dataset.delta)));voiceRenderBody();}}
 else if(a==='voiceRemove'){voiceSync();voiceCandidates.splice(Number(b.dataset.vindex),1);voiceRenderBody();}
+else if(a==='voiceBrandApply')voiceApplyCustomBrand(Number(b.dataset.vindex));
 else if(a==='voiceClear'){voiceCandidates=[];voiceUnresolved=[];voiceTranscript='';voiceNote='';voiceRenderBody();}
 else if(a==='voiceAdd')await voiceAddAll();
 }catch(error){toast(friendly(error));}});
@@ -433,17 +510,22 @@ function voiceMime() {
 }
 
 function voiceBrandIdOf(name) {
-  const text = String(name || '').replace(/\s+/g, '').toLowerCase();
+  const spoken = String(name || '').replace(/\s+/g, ' ').trim();
+  const text = spoken.replace(/\s+/g, '').toLowerCase();
   if (!text) return '';
   const brand = BRAND_CATALOG.find(b => String(b.name || '').replace(/\s+/g, '').toLowerCase() === text
     || String(b.id || '').toLowerCase() === text);
-  return brand ? brand.id : '';
+  // 15개 목록에 없는 카페도 버리지 않고 직접 입력 브랜드로 유지한다.
+  return brand ? brand.id : (spoken ? CUSTOM_BRAND_PREFIX + spoken.slice(0, 30) : '');
 }
 
 function voiceBrandOptions(selected) {
+  const custom = isCustomBrandId(selected);
   return '<option value="">브랜드 미지정</option>' + BRAND_CATALOG
     .map(b => '<option value="' + h(b.id) + '"' + (b.id === selected ? ' selected' : '') + '>' + h(b.name) + '</option>')
-    .join('');
+    .join('')
+    + (custom ? '<option value="' + h(selected) + '" selected>' + h(customBrandNameOf(selected)) + ' · 직접 입력</option>' : '')
+    + '<option value="__custom__">기타(직접 입력)…</option>';
 }
 
 /** 기기 저장(로컬) 모드에서도 후보가 고른 브랜드를 그대로 쓴다. */
@@ -451,16 +533,19 @@ function voiceBrandForAction(action, menuId) {
   const own = menuBrandId(menuId);
   if (own) return {id: own, name: brandNameOf(own)};
   const source = (action && action.order) || action || {};
-  const wanted = BRAND_IDS.indexOf(source.brandId) >= 0 ? source.brandId : (action && BRAND_IDS.indexOf(action.brandId) >= 0 ? action.brandId : '');
+  const known = id => typeof id === 'string' && (BRAND_IDS.indexOf(id) >= 0 || isCustomBrandId(id));
+  const wanted = known(source.brandId) ? source.brandId : (action && known(action.brandId) ? action.brandId : '');
   const wantedName = (typeof source.brandName === 'string' && source.brandName) || (action && typeof action.brandName === 'string' && action.brandName) || '';
   if (wanted) return {id: wanted, name: wantedName || brandNameOf(wanted)};
+  if (action && action.brandExplicit) return {id: '', name: ''};
   return brandPickForMenu(menuId);
 }
 
 function voiceBrandNote(c) {
   if (!c) return '';
+  if (isCustomBrandId(c.brandId)) return '“' + customBrandNameOf(c.brandId) + '” 직접 입력 브랜드로 담아요.';
   if (c.brandId) return '';
-  if (c.brandSpoken) return '“' + c.brandSpoken + '” 브랜드는 목록에 없어 브랜드 미지정으로 담아요.';
+  if (c.brandSpoken) return '“' + c.brandSpoken + '” 브랜드를 고르거나 기타(직접 입력)으로 이름을 적어 주세요.';
   return '';
 }
 
@@ -523,7 +608,7 @@ function voiceSync() {
     if (!c) return;
     if (el.dataset.vfield === 'name') c.name = String(el.value || '').slice(0, 30);
     else if (el.dataset.vfield === 'menu') c.menu = String(el.value || '').slice(0, 80);
-    else if (el.dataset.vfield === 'brand') { c.brandId = el.value; }
+    else if (el.dataset.vfield === 'brand') { if (el.value !== '__custom__') c.brandId = el.value; }
   });
   const t = $('voiceTranscript');
   if (t) voiceTranscript = String(t.value || '').slice(0, 2000);
@@ -539,7 +624,8 @@ function voiceApply(data) {
     const menu = [it.temperature, it.menuName].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
     if (!menu) continue;
     const spoken = String(it.brandName || '').trim();
-    const known = (typeof it.brandId === 'string' && BRAND_IDS.indexOf(it.brandId) >= 0) ? it.brandId : voiceBrandIdOf(spoken);
+    const rawId = typeof it.brandId === 'string' ? it.brandId : '';
+    const known = (BRAND_IDS.indexOf(rawId) >= 0 || isCustomBrandId(rawId)) ? rawId : voiceBrandIdOf(spoken);
     voiceCandidates.push({
       name: String(it.customerName || '').slice(0, 30),
       brandId: known || current,
@@ -744,18 +830,17 @@ async function voiceAddAll() {
   for (const c of list) {
     const menuName = String(c.menu || '').trim();
     if (!menuName) { skipped.push('메뉴 없음'); continue; }
-    const brandId = BRAND_IDS.indexOf(c.brandId) >= 0 ? c.brandId : '';
+    const rawBrand = typeof c.brandId === 'string' ? c.brandId : '';
+    const brandId = (BRAND_IDS.indexOf(rawBrand) >= 0 || isCustomBrandId(rawBrand)) ? rawBrand : '';
     const brandName = brandId ? brandNameOf(brandId) : '';
     try {
       const match = voiceFindMenu(menuName);
       if (match) {
         const menuBrand = menuBrandId(match.id);
         await mutate({type: 'add', order: {name: String(c.name || '').trim(), menuId: match.id, qty: c.qty, brandId: menuBrand || brandId, brandName: menuBrand ? brandNameOf(menuBrand) : brandName}});
-      } else if (isAdmin()) {
-        await mutate({type: 'addCustomOrder', menuId: voiceMenuId(menuName), menuName, brandId, brandName, order: {name: String(c.name || '').trim(), qty: c.qty}});
       } else {
-        skipped.push(menuName + ' (메뉴판에 없음)');
-        continue;
+        // 메뉴판에 없는 메뉴도 직접 추가로 담는다(공유방 참여자는 수정 키로 담김이 서버에서 확인됩니다).
+        await mutate({type: 'addCustomOrder', menuId: voiceMenuId(menuName), menuName, brandId, brandName, brandExplicit: true, order: {name: String(c.name || '').trim(), qty: c.qty}});
       }
       added++;
     } catch (error) {
@@ -777,9 +862,31 @@ document.addEventListener('input', event => {
   if (el.id === 'voiceTranscript') { voiceTranscript = String(el.value || '').slice(0, 2000); return; }
   if (el.dataset && el.dataset.vfield) voiceSync();
 });
+function voiceCustomBrandPrompt(i) {
+  voiceSync();
+  const c = voiceCandidates[i];
+  if (!c) return;
+  const value = isCustomBrandId(c.brandId) ? customBrandNameOf(c.brandId) : (c.brandSpoken || '');
+  modal('기타 카페 이름', '<p class="form-help" style="margin-top:18px">목록에 없는 카페는 이름을 적으면 그 이름으로 주문표에 따로 묶입니다.</p><label for="voiceBrandName">카페 이름</label><input id="voiceBrandName" maxlength="30" placeholder="예: 맨랩커피" value="' + h(value) + '">',
+    '<button class="btn" data-action="dismiss">취소</button><button class="btn primary" data-action="voiceBrandApply" data-vindex="' + i + '">이 브랜드로 담기</button>');
+  setTimeout(() => { const el = $('voiceBrandName'); if (el) el.focus(); }, 0);
+}
+
+function voiceApplyCustomBrand(i) {
+  const field = $('voiceBrandName');
+  const name = String(field && field.value || '').replace(/\s+/g, ' ').trim();
+  if (!name || name.length > 30 || /[\u0000-\u001f\u007f]/.test(name)) throw new Error('카페 이름을 1~30자로 입력해 주세요.');
+  const c = voiceCandidates[i];
+  if (c) { c.brandId = CUSTOM_BRAND_PREFIX + name; c.brandSpoken = ''; }
+  dismiss();
+  voiceRenderBody();
+}
+
 document.addEventListener('change', event => {
   const el = event.target;
-  if (el && el.dataset && el.dataset.vfield) voiceSync();
+  if (!el || !el.dataset) return;
+  if (el.dataset.vfield === 'brand' && el.value === '__custom__') { voiceCustomBrandPrompt(Number(el.dataset.vindex)); return; }
+  if (el.dataset.vfield) voiceSync();
 });
 const voiceBaseRender = render;
 render = function () {
@@ -787,7 +894,7 @@ render = function () {
   try { voiceRenderBody(); } catch (_) { /* 패널이 없는 화면 */ }
 };
 
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&['customMenuName','customMenuQty'].includes(e.target.id)){e.preventDefault();$('customMenuSave')?.click();}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&['customMenuName','customMenuBrandName','customMenuQty'].includes(e.target.id)){e.preventDefault();$('customMenuSave')?.click();}});
 window.addEventListener('storage',e=>{if(e.key===KEY&&!roomId&&!busy&&!$('dialog').open){try{const incoming=JSON.parse(e.newValue);if(incoming?.local){store=incoming;state=clone(store.local);render();}}catch(ignore){}}});
 init();
 </script>

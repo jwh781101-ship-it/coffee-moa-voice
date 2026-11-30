@@ -156,7 +156,7 @@ test('브랜드가 없는 발화는 지금 고른 브랜드로 담긴다', async
   assert.deepEqual(JSON.parse(JSON.stringify(candidates)), [['ediya', '아이스 아메리카노']]);
 });
 
-test('목록에 없는 브랜드는 미지정으로 두고 안내를 남긴다', async () => {
+test('목록에 없는 브랜드는 직접 입력 브랜드로 유지하고 후보 카드에 선택해 둔다', async () => {
   const reply = {
     ok: true,
     transcript: '파리바게뜨 아아 하나',
@@ -165,9 +165,12 @@ test('목록에 없는 브랜드는 미지정으로 두고 안내를 남긴다',
   };
   const {ev} = await boot();
   ev(`(() => { tab='collect'; render(); voiceApply(${JSON.stringify(reply)}); })()`);
-  assert.equal(ev(`voiceCandidates[0].brandId`), '');
+  assert.equal(ev(`voiceCandidates[0].brandId`), 'custom:파리바게뜨');
   assert.match(ev(`voiceBrandNote(voiceCandidates[0])`), /파리바게뜨/);
-  assert.match(ev(`document.querySelector('#voiceBody .voice-brand-note').textContent`), /브랜드 미지정/);
+  assert.match(ev(`document.querySelector('#voiceBody .voice-brand-note').textContent`), /직접 입력/);
+  const options = ev(`[...document.querySelectorAll('#voiceBody .voice-brand option')].map(o => [o.value, o.selected])`);
+  assert.ok(options.some(([value, selected]) => value === 'custom:파리바게뜨' && selected), '직접 입력 브랜드가 선택돼 있어야 합니다.');
+  assert.ok(options.some(([value]) => value === '__custom__'), '기타(직접 입력) 항목이 있어야 합니다.');
 });
 
 test('공유방에 연결되면 읽기·담기가 /api/room 으로 가고 링크가 유지된다', async () => {
@@ -213,5 +216,96 @@ test('음성 API 가 실패하면 안내만 남고 화면은 살아 있다', asy
   await wait(150);
   assert.match(ev(`document.querySelector('#voiceBody .voice-status').textContent`), /음성이 너무 깁니다/);
   assert.equal(ev(`voiceCandidates.length`), 0);
+  assert.deepEqual(errors, []);
+});
+
+test('맨랩커피 딸기에이드 두 잔, 스타벅스 아아 하나 → 브랜드별 카드 2개', async () => {
+  const reply = {
+    ok: true,
+    transcript: '맨랩커피 딸기에이드 두 잔, 스타벅스 아아 하나',
+    items: [
+      {customerName: '', brandId: 'custom:맨랩커피', brandName: '맨랩커피', menuName: '딸기에이드', temperature: '', quantity: 2, rawText: '맨랩커피 딸기에이드 두 잔', confidence: 'low'},
+      {customerName: '', brandId: 'starbucks', brandName: '스타벅스', menuName: '아메리카노', temperature: '아이스', quantity: 1, rawText: '스타벅스 아아 하나', confidence: 'high'},
+    ],
+    unresolved: [],
+  };
+  const {ev, errors} = await boot();
+  ev(`(() => { tab='collect'; render(); voiceApply(${JSON.stringify(reply)}); })()`);
+  assert.deepEqual(JSON.parse(JSON.stringify(ev(`voiceCandidates.map(c => [c.brandId, c.menu, c.qty])`))), [
+    ['custom:맨랩커피', '딸기에이드', 2],
+    ['starbucks', '아이스 아메리카노', 1],
+  ]);
+  assert.deepEqual(JSON.parse(JSON.stringify(ev(`[...document.querySelectorAll('#voiceBody .voice-brand')].map(s => s.value)`))), ['custom:맨랩커피', 'starbucks']);
+
+  ev(`document.querySelector('[data-action="voiceAdd"]').click()`);
+  await wait(250);
+  assert.deepEqual(JSON.parse(JSON.stringify(ev(`state.orders.map(o => [o.brandId, o.menuName, o.qty])`))), [
+    ['custom:맨랩커피', '딸기에이드', 2],
+    ['starbucks', '아이스 아메리카노', 1],
+  ]);
+  assert.equal(ev(`total()`), 3);
+
+  ev(`tab='receipt'; receiptView='brand'; render()`);
+  const cards = ev(`[...document.querySelectorAll('.brand-group')].map(g => [g.querySelector('.brand-group-name').textContent, g.querySelector('.brand-group-count').textContent.replace(/\\s+/g,'')])`);
+  assert.deepEqual(JSON.parse(JSON.stringify(cards)), [['스타벅스', '총1잔'], ['맨랩커피', '총2잔']]);
+  assert.match(ev(`receiptText()`), /\[맨랩커피 2잔\][\s\S]*딸기에이드 2잔/);
+  assert.deepEqual(errors, []);
+});
+
+test('후보 카드에서 기타(직접 입력)을 골라 브랜드 이름을 직접 적는다', async () => {
+  const reply = {
+    ok: true,
+    transcript: '딸기에이드 두 잔',
+    items: [{customerName: '', brandId: '', brandName: '', menuName: '딸기에이드', temperature: '', quantity: 2, rawText: '딸기에이드 두 잔', confidence: 'medium'}],
+    unresolved: [],
+  };
+  const {window, ev} = await boot();
+  ev(`(() => { tab='collect'; render(); voiceApply(${JSON.stringify(reply)}); })()`);
+  assert.equal(ev(`voiceCandidates[0].brandId`), '');
+  const select = ev(`document.querySelector('#voiceBody .voice-brand')`);
+  select.value = '__custom__';
+  select.dispatchEvent(new window.Event('change', {bubbles: true}));
+  await wait(30);
+  assert.equal(ev(`$('dialog').open`), true, '브랜드 이름 입력창이 떠야 합니다.');
+  ev(`document.getElementById('voiceBrandName').value = '맨랩커피'`);
+  ev(`document.querySelector('[data-action="voiceBrandApply"]').click()`);
+  await wait(60);
+  assert.equal(ev(`voiceCandidates[0].brandId`), 'custom:맨랩커피');
+  assert.equal(ev(`document.querySelector('#voiceBody .voice-brand').value`), 'custom:맨랩커피');
+});
+
+test('터치 화면에서 기타(직접 입력) 브랜드 + 직접 메뉴를 담으면 그 브랜드 카드로 묶인다', async () => {
+  const {window, ev, errors} = await boot();
+  ev(`(() => { tab='collect'; render(); })()`);
+  const select = ev(`document.getElementById('activeBrand')`);
+  assert.ok([...select.options].some(o => o.value === '__custom__'), '브랜드 목록에 기타(직접 입력)이 있어야 합니다.');
+  select.value = '__custom__';
+  select.dispatchEvent(new window.Event('change', {bubbles: true}));
+  await wait(30);
+  assert.equal(ev(`$('dialog').open`), true, '카페 이름 입력창이 떠야 합니다.');
+  ev(`document.getElementById('customBrandName').value = '맨랩커피'`);
+  ev(`document.querySelector('[data-action="saveCustomBrand"]').click()`);
+  await wait(120);
+  assert.equal(ev(`state.menuSource.brandId`), 'custom:맨랩커피');
+  assert.equal(ev(`state.cafe`), '맨랩커피');
+  assert.equal(ev(`activeBrand().name`), '맨랩커피');
+  assert.equal(ev(`document.querySelector('.brand-label').textContent`), '맨랩커피');
+
+  ev(`customMenuDialog()`);
+  assert.equal(ev(`document.getElementById('customMenuBrand').value`), 'custom:맨랩커피', '직접 메뉴 창의 브랜드가 지금 고른 브랜드여야 합니다.');
+  ev(`document.getElementById('customMenuName').value = '딸기에이드'; document.getElementById('customMenuQty').value = '2';`);
+  ev(`document.querySelector('[data-action="saveCustomMenu"]').click()`);
+  await wait(150);
+  assert.deepEqual(JSON.parse(JSON.stringify(ev(`state.orders.map(o => [o.brandId, o.menuName, o.qty])`))), [['custom:맨랩커피', '딸기에이드', 2]]);
+
+  ev(`tab='receipt'; render()`);
+  // 브랜드가 하나뿐이면 카드로 나누지 않고 메뉴 줄에 브랜드 이름을 붙인다.
+  assert.equal(ev(`document.querySelector('.receipt .brand-tag').textContent`), '맨랩커피');
+  assert.match(ev(`receiptText()`), /딸기에이드 · 맨랩커피 2잔/);
+
+  // 주문 수정 창에서도 직접 입력 브랜드가 유지된다.
+  ev(`tab='orders'; render(); editOrder(state.orders[0].id)`);
+  const editOptions = ev(`[...document.getElementById('editBrand').options].map(o => [o.value, o.selected])`);
+  assert.ok(editOptions.some(([value, selected]) => value === 'custom:맨랩커피' && selected), '수정 창에 직접 입력 브랜드가 선택돼 있어야 합니다.');
   assert.deepEqual(errors, []);
 });
