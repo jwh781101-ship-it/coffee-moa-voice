@@ -24,16 +24,17 @@ const MAX_BODY_BYTES = 5000000;
 // 응답을 기다리지 않고, 실패해도 주문 처리에는 아무 영향이 없다.
 const AI_USAGE_URL = process.env.AI_USAGE_INGEST_URL || 'https://ai-usage-dashboard-jwh781101-ship-its-projects.vercel.app/api/ingest';
 const AI_USAGE_TOKEN = process.env.AI_USAGE_INGEST_TOKEN || '4934e0d05faa032500edd6fb8d6fec0c77d3486d';
-function logAiUsage(entry) {
+async function logAiUsage(entry) {
   if (process.env.NODE_ENV !== 'production' && !process.env.AI_USAGE_INGEST_TOKEN) return;
   try {
+    // 서버리스에서는 응답 뒤에 함수가 멈추므로 최대 0.6초만 기다려 기록을 마친다.
     const pending = fetch(AI_USAGE_URL, {
       method: 'POST',
       headers: {'Content-Type': 'application/json', 'x-ingest-token': AI_USAGE_TOKEN},
       body: JSON.stringify({app: 'coffee-moa', ...entry}),
       signal: AbortSignal.timeout(2500),
-    });
-    if (pending && typeof pending.catch === 'function') pending.catch(() => {});
+    }).then(r => r.text()).catch(() => {});
+    await Promise.race([pending, new Promise(r => setTimeout(r, 600))]);
   } catch (_) {}
 }
 
@@ -157,7 +158,7 @@ async function handler(req, res) {
       items: result.items,
       unresolved: result.unresolved,
     });
-    logAiUsage({
+    await logAiUsage({
       provider: 'gemini',
       model: result.model,
       kind: input.audioBase64 ? 'audio' : 'text',
